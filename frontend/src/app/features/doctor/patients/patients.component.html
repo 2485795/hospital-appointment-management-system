@@ -1,0 +1,295 @@
+<app-topbar portal="doctor" title="My Patients" subtitle="Everyone you've seen" />
+
+<section class="px-8 pb-10 space-y-6">
+
+  <!-- ── Patient list view ─────────────────────────────────────────── -->
+  @if (!selectedPatient()) {
+
+    <!-- Search bar -->
+    <div class="flex items-center justify-between gap-4">
+      <div class="text-sm text-ink-500 font-medium">{{ filtered().length }} patient(s)</div>
+      <input class="input max-w-sm" placeholder="Search by name…"
+             [ngModel]="q()" (ngModelChange)="q.set($event)" />
+    </div>
+
+    @if (loading()) {
+      <div class="text-center text-ink-500 py-16">Loading patients…</div>
+
+    } @else if (!filtered().length) {
+      <div class="text-center py-16">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-doctor-50 text-doctor-600 grid place-content-center mb-3">
+          <app-icon name="users" [size]="26" />
+        </div>
+        <div class="font-semibold text-ink-600">No patients yet</div>
+        <div class="text-sm text-ink-400 mt-1">Patients will appear here after their first appointment.</div>
+      </div>
+
+    } @else {
+      <!-- Patient cards grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        @for (p of filtered(); track p.patientId) {
+          <div class="patient-card card p-5 flex flex-col gap-4" (click)="viewPatient(p)">
+
+            <!-- Avatar + name -->
+            <div class="flex items-center gap-3">
+              <div class="pat-avatar w-12 h-12 rounded-full grid place-content-center text-sm font-bold shrink-0"
+                   [ngClass]="avatarColor(p.patientId)">
+                {{ initials(p.patientName) }}
+              </div>
+              <div class="min-w-0 relative z-[1]">
+                <div class="pat-name font-semibold truncate">{{ p.patientName }}</div>
+                <div class="text-xs text-ink-400">PAT-{{ p.patientId }}</div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="flex items-center justify-between text-sm relative z-[1]">
+              <div class="text-center">
+                <div class="stat-number font-bold text-lg text-doctor-700">{{ p.visits }}</div>
+                <div class="text-xs text-ink-400">Visits</div>
+              </div>
+              <div class="text-center">
+                <div class="font-semibold text-sm">
+                  {{ p.lastVisit ? (p.lastVisit | date:'d MMM') : '—' }}
+                </div>
+                <div class="text-xs text-ink-400">Last visit</div>
+              </div>
+            </div>
+
+            <!-- View button -->
+            <button class="view-btn btn-outline-doctor w-full text-sm"
+                    (click)="$event.stopPropagation(); viewPatient(p)">
+              View Records
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+  <!-- ── Patient records view ──────────────────────────────────────── -->
+  } @else {
+    <!-- Back button + patient header -->
+    <div class="flex items-center gap-4">
+      <button class="flex items-center gap-2 text-sm font-semibold text-doctor-600 hover:text-doctor-800"
+              (click)="backToList()">
+        <app-icon name="arrow-left" /> Back to patients
+      </button>
+    </div>
+
+    <div class="flex items-center gap-4 p-5 card">
+      <div class="w-14 h-14 rounded-full grid place-content-center text-base font-bold shrink-0"
+           [ngClass]="avatarColor(selectedPatient()!.patientId)">
+        {{ initials(selectedPatient()!.patientName) }}
+      </div>
+      <div>
+        <div class="text-xl font-bold">{{ selectedPatient()!.patientName }}</div>
+        <div class="text-sm text-ink-500">
+          {{ selectedPatient()!.visits }} visit(s)
+          @if (selectedPatient()!.lastVisit) {
+            · Last visit: {{ selectedPatient()!.lastVisit | date:'d MMM y' }}
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (historyLoading()) {
+      <div class="text-center text-ink-500 py-10">Loading records…</div>
+
+    } @else if (!history().length) {
+      <div class="text-center py-12">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-500 grid place-content-center mb-3">
+          <app-icon name="notes" [size]="22" />
+        </div>
+        <div class="font-semibold text-ink-600">No medical records yet</div>
+        <div class="text-sm text-ink-400 mt-1">Records will appear here once you add them.</div>
+      </div>
+
+    } @else {
+      <div class="text-sm text-ink-500 font-medium">{{ history().length }} record(s) found</div>
+
+      <!-- Record cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        @for (h of history(); track h.historyId) {
+          <div class="record-card flex flex-col overflow-hidden">
+
+            <!-- Coloured header band -->
+            <div class="rec-header px-5 pt-4 pb-3">
+              <div class="flex items-start justify-between gap-3">
+                <h4 class="rec-title font-bold text-base leading-snug flex-1">
+                  {{ h.diagnosis || 'General Visit' }}
+                </h4>
+                <span class="rec-date-badge shrink-0">
+                  {{ h.dateOfVisit | date:'d MMM y' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="px-5 py-3 flex flex-col gap-2.5 flex-1">
+
+              @if (h.symptoms) {
+                <div class="rec-field-row">
+                  <span class="rec-tag rec-tag-symptom">Symptoms</span>
+                  <span class="text-sm text-ink-600 line-clamp-2">{{ h.symptoms }}</span>
+                </div>
+              }
+              @if (h.notes) {
+                <div class="rec-field-row">
+                  <span class="rec-tag rec-tag-notes">Notes</span>
+                  <span class="text-sm text-ink-500 line-clamp-1">{{ h.notes }}</span>
+                </div>
+              }
+              @if (!h.symptoms && !h.notes) {
+                <div class="text-sm text-ink-300 italic py-1">No clinical details recorded.</div>
+              }
+
+              <!-- Doctor chip -->
+              <div class="rec-doctor-chip mt-auto">
+                <app-icon name="stethoscope" [size]="11" />
+                <span class="font-semibold">{{ doctorName(h.doctorId) }}</span>
+                @if (doctorSpec(h.doctorId)) {
+                  <span class="text-ink-400">· {{ doctorSpec(h.doctorId) }}</span>
+                }
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="rec-footer flex items-center justify-between px-5 py-3">
+              @if (h.documents?.length) {
+                <span class="flex items-center gap-1 text-xs text-ink-400">
+                  <app-icon name="download" [size]="11" />
+                  {{ h.documents!.length }} file(s)
+                </span>
+              } @else {
+                <span class="text-xs text-ink-300">No files</span>
+              }
+              <button class="rec-view-btn" (click)="openRecord(h)">
+                <app-icon name="eye" [size]="13" /> View details
+              </button>
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+  }
+
+</section>
+
+<!-- ── Record detail modal (blur overlay) ───────────────────────────── -->
+@if (selectedRecord(); as rec) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4"
+       style="backdrop-filter: blur(6px); background: rgba(0,0,0,0.50);"
+       (click)="closeRecord()">
+
+    <!-- Modal card -->
+    <div class="modal-card bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto"
+         (click)="$event.stopPropagation()">
+
+      <!-- ── Gradient header ── -->
+      <div class="modal-header-band px-6 pt-6 pb-5">
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="modal-diagnosis-title">{{ rec.diagnosis || 'General Visit' }}</div>
+            <div class="modal-date-line mt-1">{{ rec.dateOfVisit | date:'EEEE, d MMMM y' }}</div>
+            <div class="modal-doctor-row mt-2">
+              <app-icon name="stethoscope" [size]="13" />
+              <span>{{ doctorName(rec.doctorId) }}</span>
+              @if (doctorSpec(rec.doctorId)) {
+                <span class="opacity-70">· {{ doctorSpec(rec.doctorId) }}</span>
+              }
+            </div>
+          </div>
+          <button class="modal-close-btn shrink-0" (click)="closeRecord()">✕</button>
+        </div>
+      </div>
+
+      <!-- ── Body ── -->
+      <div class="p-6 space-y-4">
+
+        <!-- Symptoms + Diagnosis boxes (color-coded) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="modal-box modal-box-symptom">
+            <div class="modal-box-label">🩺 Symptoms</div>
+            <div class="modal-box-value">{{ rec.symptoms || '—' }}</div>
+          </div>
+          <div class="modal-box modal-box-diagnosis">
+            <div class="modal-box-label">🔬 Diagnosis</div>
+            <div class="modal-box-value">{{ rec.diagnosis || '—' }}</div>
+          </div>
+        </div>
+
+        @if (rec.notes) {
+          <div class="modal-box modal-box-notes">
+            <div class="modal-box-label">📋 Notes &amp; Prescription</div>
+            <div class="modal-box-value whitespace-pre-line">{{ rec.notes }}</div>
+          </div>
+        }
+
+        @if (rec.followUpDate) {
+          <div class="modal-followup">
+            <app-icon name="calendar" [size]="15" />
+            <span>Follow-up on <strong>{{ rec.followUpDate | date:'d MMM y' }}</strong></span>
+          </div>
+        }
+
+        <!-- Attachments -->
+        @if (rec.documents?.length) {
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-ink-400 mb-2">
+              Attachments · {{ rec.documents!.length }}
+            </div>
+            <div class="space-y-3">
+              @for (d of rec.documents; track d.documentId) {
+                <div class="rounded-xl border border-ink-100 overflow-hidden shadow-sm">
+                  @if (isImage(d.fileType)) {
+                    @if (getBlobUrl(d.documentId); as blobUrl) {
+                      <div class="bg-ink-900">
+                        <img [src]="blobUrl" [alt]="d.scanType"
+                             class="w-full max-h-64 object-contain mx-auto block" />
+                      </div>
+                    } @else {
+                      <div class="h-28 bg-ink-50 grid place-content-center text-ink-400">
+                        <div class="flex flex-col items-center gap-1.5">
+                          <app-icon name="eye" [size]="20" />
+                          <span class="text-xs">Loading preview…</span>
+                        </div>
+                      </div>
+                    }
+                  }
+                  <div class="flex items-center justify-between px-4 py-3 bg-white gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                           [class]="isImage(d.fileType) ? 'bg-doctor-50' : 'bg-ink-100'">
+                        <app-icon [name]="isImage(d.fileType) ? 'eye' : 'notes'" [size]="14"
+                                  [class]="isImage(d.fileType) ? 'text-doctor-600' : 'text-ink-500'" />
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold text-ink-800">{{ d.scanType }}</div>
+                        <div class="text-xs text-ink-400 truncate">{{ d.fileType || 'Document' }}</div>
+                      </div>
+                    </div>
+                    <button type="button" (click)="downloadDoc(d)"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold
+                                   px-3 py-1.5 rounded-lg bg-doctor-50 text-doctor-700
+                                   hover:bg-doctor-100 border border-doctor-200 transition-colors shrink-0">
+                      <app-icon name="download" [size]="12" /> Download
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- ── Footer (clean, no conflicting border) ── -->
+      <div class="modal-footer">
+        <button class="modal-back-btn" (click)="closeRecord()">
+          ← Back to records
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

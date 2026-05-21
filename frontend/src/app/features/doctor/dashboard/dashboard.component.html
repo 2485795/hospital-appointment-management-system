@@ -1,0 +1,187 @@
+  <app-topbar
+    portal="doctor"
+    [title]="'Good ' + greeting() + ', ' + firstName()"
+    [subtitle]="now()"
+    [spec]="specialty() || 'General Medicine'"
+    [initials]="initials()" />
+
+  @if (needsProfile()) {
+    <div class="mx-8 mt-2 mb-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900
+                px-4 py-3 flex items-center justify-between gap-4 fade-in">
+      <div class="flex items-start gap-3">
+        <app-icon name="alert" cls="shrink-0 mt-0.5" />
+        <div>
+          <div class="font-semibold">Welcome, Dr. {{ lastName() }} — finish your profile</div>
+          <div class="text-sm">Add your specialisation and clinical details so patients can book with you.</div>
+        </div>
+      </div>
+      <a routerLink="/doctor/profile" class="btn-doctor"><app-icon name="user" /> Complete profile</a>
+    </div>
+  }
+
+  <section class="px-8 pb-10 space-y-6">
+
+    <!-- Quick actions -->
+    <div class="qa-section grid grid-cols-2 md:grid-cols-4 gap-3">
+      <a routerLink="/doctor/schedule"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-doctor-50 text-doctor-600 grid place-content-center">
+          <app-icon name="plus" />
+        </span>
+        <span class="qa-label font-semibold">Add schedule slot</span>
+      </a>
+
+      <a routerLink="/doctor/appointments"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-violet-50 text-violet-600 grid place-content-center">
+          <app-icon name="calendar" />
+        </span>
+        <span class="qa-label font-semibold">Today's patients</span>
+      </a>
+
+      <a routerLink="/doctor/records"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-amber-50 text-amber-600 grid place-content-center">
+          <app-icon name="notes" />
+        </span>
+        <span class="qa-label font-semibold">Add medical record</span>
+      </a>
+
+      <a routerLink="/doctor/patients"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 grid place-content-center">
+          <app-icon name="users" />
+        </span>
+        <span class="qa-label font-semibold">My patients</span>
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="stat-wrap">
+        <app-stat-card label="Today's appointments" [value]="todays().length"
+                       [sub]="completedToday() + ' completed · ' + (todays().length - completedToday()) + ' pending'"
+                       icon="calendar" iconBg="#dcfce7" iconFg="#15803d" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Total patients" [value]="patientsCount()" sub="All time"
+                       icon="users" iconBg="#dbeefe" iconFg="#0a4f87" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Completed visits" [value]="allCompleted()" sub="Lifetime"
+                       icon="check" iconBg="#ede9fe" iconFg="#6d28d9" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Pending visits today" [value]="pendingToday()"
+                       [sub]="pendingToday() === 0 ? 'All done for today!' : pendingToday() + ' yet to be completed'"
+                       icon="clock" iconBg="#fef3c7" iconFg="#b45309" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+      <!-- Today's appointments table -->
+      <div class="appt-card xl:col-span-2 card p-6">
+        <div class="appt-card-hdr flex items-center justify-between mb-5">
+          <h3 class="text-lg font-bold">Today's appointments</h3>
+          <a routerLink="/doctor/schedule"
+             class="hover-link text-sm text-doctor-600 font-semibold">Manage schedule →</a>
+        </div>
+
+        @if (loadingAppts()) {
+          <div class="text-sm text-ink-500">Loading…</div>
+        } @else if (!todays().length) {
+          <div class="text-sm text-ink-500">No appointments scheduled today.</div>
+        } @else {
+          <!-- Error banner for complete action -->
+          @if (completeErr()) {
+            <div class="mb-3 rounded-lg bg-red-50 border border-red-200 text-red-700
+                        px-4 py-2 text-sm flex items-center justify-between">
+              <span>⚠ {{ completeErr() }}</span>
+              <button (click)="completeErr.set(null)" class="text-red-400 hover:text-red-600 ml-3">✕</button>
+            </div>
+          }
+
+          <table class="w-full text-sm">
+            <thead class="text-left text-xs uppercase tracking-wider text-ink-500">
+              <tr>
+                <th class="py-2">Time</th>
+                <th class="py-2">Patient</th>
+                <th class="py-2">Status</th>
+                <th class="py-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100">
+              @for (a of todays(); track a.appointmentId) {
+                <tr class="today-row">
+                  <td class="py-3 font-semibold">{{ to12h(a.slotTime) }}</td>
+                  <td class="py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="pat-avatar w-8 h-8 rounded-full bg-amber-50 text-amber-700
+                                  text-xs grid place-content-center font-bold">
+                        {{ initialsOf(a.patientName) }}
+                      </div>
+                      <span>{{ a.patientName }}</span>
+                    </div>
+                  </td>
+                  <td class="py-3">
+                    <span [ngClass]="a.status === 'COMPLETED' ? 'chip-ok' :
+                                     a.status === 'CANCELLED'  ? 'chip-bad' : 'chip-info'">
+                      {{ a.status | titlecase }}
+                    </span>
+                  </td>
+                  <td class="py-3 text-right">
+                    @if (a.status === 'COMPLETED') {
+                      <span class="chip-ok text-xs">Completed</span>
+                    } @else if (a.status === 'SCHEDULED') {
+                      @if (hasRecord(a)) {
+                        <button class="btn-ghost text-xs"
+                                [disabled]="completing() !== null"
+                                (click)="markComplete(a)">
+                          {{ completing() === a.appointmentId ? 'Saving…' : 'Complete' }}
+                        </button>
+                      } @else {
+                        <a routerLink="/doctor/records"
+                           class="text-xs text-amber-600 font-semibold hover:underline whitespace-nowrap"
+                           title="Add a medical record, then come back to mark complete">
+                          Add Record First
+                        </a>
+                      }
+                    } @else {
+                      <span class="text-ink-500 text-xs">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <!-- Daily Inspiration panel -->
+      <div class="quote-card card p-6 flex flex-col">
+
+        <!-- Header -->
+        <div class="flex items-center gap-2 mb-5">
+          <span class="quote-leaf">🌿</span>
+          <div>
+            <h3 class="text-base font-bold tracking-tight leading-tight">Daily Inspiration</h3>
+            <p class="text-xs text-ink-400">Refreshes every morning</p>
+          </div>
+        </div>
+
+        <!-- Quote body -->
+        <div class="quote-body flex-1 relative">
+          <div class="quote-open">"</div>
+          <p class="quote-text">{{ todayQuote.text }}</p>
+          <div class="quote-close">"</div>
+        </div>
+
+        <!-- Author -->
+        <div class="mt-6 pt-4 border-t border-emerald-100">
+          <span class="quote-author text-sm font-semibold">— {{ todayQuote.author }}</span>
+        </div>
+      </div>
+
+    </div>
+  </section>

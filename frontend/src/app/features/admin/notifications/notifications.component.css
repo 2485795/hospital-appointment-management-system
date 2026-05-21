@@ -1,0 +1,16 @@
+/* ── Admin notifications ──────────────────────────────── */
+
+.notif-unread {
+  border-left: 3px solid rgb(109 57 214);
+  transition: background-color 0.15s;
+}
+.notif-unread:hover {
+  background-color: rgb(245 243 255);
+}
+
+.notif-read {
+  transition: background-color 0.15s;
+}
+.notif-read:hover {
+  background-color: rgb(246 248 251);
+}

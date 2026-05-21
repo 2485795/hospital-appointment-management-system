@@ -1,0 +1,78 @@
+  <app-topbar portal="doctor" title="My Appointments" subtitle="All visits booked with you" />
+
+  <section class="px-8 pb-10 space-y-4">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex p-1 bg-ink-100 rounded-2xl">
+        @for (s of statuses; track s) {
+          <button (click)="status.set(s)" class="px-4 py-2 rounded-xl text-sm font-semibold capitalize transition"
+                  [ngClass]="status() === s ? 'bg-white shadow-sm text-doctor-600' : 'text-ink-500'">{{ s }}</button>
+        }
+      </div>
+      <input class="input max-w-sm" placeholder="Search by patient or department…" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+    </div>
+
+    <!-- Error banner -->
+    @if (completeErr()) {
+      <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-2 text-sm flex items-center justify-between">
+        <span>⚠ {{ completeErr() }}</span>
+        <button (click)="completeErr.set(null)" class="text-red-400 hover:text-red-600 ml-3">✕</button>
+      </div>
+    }
+
+    <div class="card overflow-hidden">
+      @if (loading()) {
+        <div class="p-8 text-center text-ink-500">Loading…</div>
+      } @else if (!filtered().length) {
+        <div class="p-10 text-center text-ink-500">No matching appointments.</div>
+      } @else {
+        <table class="w-full">
+          <thead class="text-left text-xs uppercase tracking-wider text-ink-500">
+            <tr>
+              <th class="py-3 px-6">Date</th>
+              <th class="py-3 px-6">Time</th>
+              <th class="py-3 px-6">Patient</th>
+              <th class="py-3 px-6">Department</th>
+              <th class="py-3 px-6">Status</th>
+              <th class="py-3 px-6 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            @for (a of filtered(); track a.appointmentId) {
+              <tr class="hover:bg-ink-50">
+                <td class="py-4 px-6 font-medium">{{ a.appointmentDate | date:'d MMM y' }}</td>
+                <td class="py-4 px-6">{{ a.slotTime }}</td>
+                <td class="py-4 px-6 font-medium">{{ a.patientName }}</td>
+                <td class="py-4 px-6 text-ink-500">{{ a.department }}</td>
+                <td class="py-4 px-6">
+                  <span [ngClass]="a.status === 'COMPLETED' ? 'chip-ok' : a.status === 'CANCELLED' ? 'chip-bad' : 'chip-info'">
+                    {{ a.status | titlecase }}
+                  </span>
+                </td>
+                <td class="py-4 px-6 text-right">
+                  @if (a.status === 'COMPLETED') {
+                    <span class="chip-ok text-xs">Completed</span>
+                  } @else if (a.status === 'SCHEDULED') {
+                    @if (hasRecord(a)) {
+                      <button class="btn-ghost text-xs"
+                              [disabled]="completing() !== null"
+                              (click)="markComplete(a)">
+                        {{ completing() === a.appointmentId ? 'Saving…' : 'Complete' }}
+                      </button>
+                    } @else {
+                      <a routerLink="/doctor/records"
+                         class="text-xs text-amber-600 font-semibold hover:underline whitespace-nowrap"
+                         title="Add a medical record first, then come back to mark complete">
+                        Add Record First
+                      </a>
+                    }
+                  } @else {
+                    <span class="text-xs text-ink-500">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </section>

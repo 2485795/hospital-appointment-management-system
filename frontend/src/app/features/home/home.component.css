@@ -1,0 +1,227 @@
+/* ═══════════════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════════════ */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-22px); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -250% center; }
+  100% { background-position:  250% center; }
+}
+
+/* Sequential step glow: fires at 0 → 1/3 → 2/3 of the 6-second loop */
+@keyframes step-glow {
+  0%, 15%, 100% {
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+  }
+  7% {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 0 rgba(37,99,235,0.6),
+                0 0 0 18px rgba(37,99,235,0),
+                0 12px 40px rgba(37,99,235,0.55);
+  }
+}
+
+/* Connecting line gradient sweep */
+@keyframes line-flow {
+  0%   { background-position: -300% center; }
+  100% { background-position:  300% center; }
+}
+
+/* Status badge dot ping */
+@keyframes dot-ping {
+  0%       { transform: scale(1);   opacity: 0.8; }
+  75%, 100%{ transform: scale(2.2); opacity: 0;   }
+}
+
+/* Stat counter fade-up */
+@keyframes count-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.92); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* Feature card reveal */
+@keyframes card-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Blob drift */
+@keyframes blob-drift {
+  0%,100% { transform: translate(0,0)   scale(1); }
+  33%     { transform: translate(30px,-20px) scale(1.05); }
+  66%     { transform: translate(-20px, 15px) scale(0.97); }
+}
+
+/* ── Decorative + cross blink ── */
+@keyframes cross-blink {
+  0%, 100% { opacity: 0.04; text-shadow: none; }
+  50%      { opacity: 0.18; text-shadow: 0 0 40px rgba(96,165,250,0.6), 0 0 80px rgba(56,189,248,0.3); }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   DECORATIVE + CROSSES
+═══════════════════════════════════════════════════ */
+.cross-a { animation: cross-blink 3s ease-in-out 0s   infinite; }
+.cross-b { animation: cross-blink 3s ease-in-out 1s   infinite; }
+.cross-c { animation: cross-blink 3s ease-in-out 2s   infinite; }
+
+
+/* ═══════════════════════════════════════════════════
+   HERO GRID BACKGROUND
+═══════════════════════════════════════════════════ */
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   AMBIENT BLOBS
+═══════════════════════════════════════════════════ */
+.blob-a { animation: blob-drift 12s ease-in-out infinite; }
+.blob-b { animation: blob-drift 15s ease-in-out 4s  infinite; }
+.blob-c { animation: blob-drift 18s ease-in-out 8s  infinite; }
+
+
+/* ═══════════════════════════════════════════════════
+   HERO ENTRANCE STAGGER
+═══════════════════════════════════════════════════ */
+.anim-badge  { animation: slide-up 0.7s ease-out 0.1s both; }
+.anim-h1     { animation: slide-up 0.8s ease-out 0.3s both; }
+.anim-sub    { animation: slide-up 0.8s ease-out 0.55s both; }
+.anim-stats  { animation: slide-up 0.8s ease-out 0.75s both; }
+
+
+/* ═══════════════════════════════════════════════════
+   SHIMMER HEADLINE
+═══════════════════════════════════════════════════ */
+.hero-line-1 {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #bfdbfe 20%,
+    #7dd3fc 40%,
+    #38bdf8 50%,
+    #7dd3fc 60%,
+    #bfdbfe 80%,
+    #ffffff 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+
+.hero-line-2 {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    #e0f2fe 0%,
+    #bae6fd 20%,
+    #38bdf8 40%,
+    #0ea5e9 50%,
+    #38bdf8 60%,
+    #bae6fd 80%,
+    #e0f2fe 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite 0.6s;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   STATUS BADGE DOT
+═══════════════════════════════════════════════════ */
+.badge-dot {
+  position: relative;
+}
+.badge-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #34d399;
+  animation: dot-ping 1.8s ease-out infinite;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   STATS
+═══════════════════════════════════════════════════ */
+.stat-1 { animation: count-in 0.7s ease-out 0.8s  both; }
+.stat-2 { animation: count-in 0.7s ease-out 1.0s  both; }
+.stat-3 { animation: count-in 0.7s ease-out 1.2s  both; }
+
+
+/* ═══════════════════════════════════════════════════
+   FEATURE CARDS
+═══════════════════════════════════════════════════ */
+.feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px rgba(10, 79, 135, 0.14);
+}
+.feature-card:hover .accent-bar {
+  opacity: 1;
+}
+
+.feat-1 { animation: card-reveal 0.7s ease-out 0.1s both; }
+.feat-2 { animation: card-reveal 0.7s ease-out 0.2s both; }
+.feat-3 { animation: card-reveal 0.7s ease-out 0.3s both; }
+.feat-4 { animation: card-reveal 0.7s ease-out 0.4s both; }
+.feat-5 { animation: card-reveal 0.7s ease-out 0.5s both; }
+.feat-6 { animation: card-reveal 0.7s ease-out 0.6s both; }
+
+
+/* ═══════════════════════════════════════════════════
+   HOW-IT-WORKS — STEP NUMBERS (sequential glow)
+═══════════════════════════════════════════════════ */
+.step-num {
+  transition: transform 0.2s;
+}
+
+/* Steps fire in sequence: step-1 at 0s, step-2 at 2s, step-3 at 4s,
+   all within a shared 6-second cycle */
+.step-1 { animation: step-glow 6s ease-in-out 0s   infinite; }
+.step-2 { animation: step-glow 6s ease-in-out 2s   infinite; }
+.step-3 { animation: step-glow 6s ease-in-out 4s   infinite; }
+
+/* Step cards slide in */
+.step-card-1 { animation: slide-up 0.7s ease-out 0.2s both; }
+.step-card-2 { animation: slide-up 0.7s ease-out 0.4s both; }
+.step-card-3 { animation: slide-up 0.7s ease-out 0.6s both; }
+
+
+/* ═══════════════════════════════════════════════════
+   ANIMATED CONNECTING LINE
+═══════════════════════════════════════════════════ */
+.animated-line {
+  background: linear-gradient(
+    90deg,
+    #bfdbfe, #60a5fa, #38bdf8, #0ea5e9, #38bdf8, #60a5fa, #bfdbfe
+  );
+  background-size: 300% auto;
+  animation: line-flow 3s linear infinite;
+  height: 2px;
+  border-radius: 2px;
+}

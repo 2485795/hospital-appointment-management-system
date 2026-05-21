@@ -1,0 +1,242 @@
+/* ═══════════════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════════════ */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-18px); }
+}
+
+@keyframes blob-drift {
+  0%,100% { transform: translate(0,0)   scale(1); }
+  33%     { transform: translate(24px,-16px) scale(1.06); }
+  66%     { transform: translate(-16px, 12px) scale(0.96); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-right {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -250% center; }
+  100% { background-position:  250% center; }
+}
+
+@keyframes bar-flow {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes dot-ping {
+  0%       { transform: scale(1);   opacity: 0.8; }
+  75%,100% { transform: scale(2.4); opacity: 0;   }
+}
+
+@keyframes logo-glow {
+  0%,100% { box-shadow: 0 4px 16px rgba(29,111,184,0.45); }
+  50%     { box-shadow: 0 4px 32px rgba(29,111,184,0.85), 0 0 48px rgba(96,165,250,0.35); }
+}
+
+@keyframes btn-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes particle-float {
+  0%,100% { transform: translateY(0)   rotate(0deg);   opacity: 0.07; }
+  50%     { transform: translateY(-30px) rotate(180deg); opacity: 0.14; }
+}
+
+@keyframes cross-blink {
+  0%,100% { opacity: 0.04; text-shadow: none; }
+  50%     { opacity: 0.16; text-shadow: 0 0 30px rgba(96,165,250,0.5); }
+}
+
+@keyframes trust-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ring-pulse {
+  0%   { box-shadow: 0 0 0 0   rgba(29,111,184,0.5); }
+  70%  { box-shadow: 0 0 0 14px rgba(29,111,184,0); }
+  100% { box-shadow: 0 0 0 0   rgba(29,111,184,0); }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — BACKGROUND & BLOBS
+═══════════════════════════════════════════════════ */
+.blob-a { animation: blob-drift 12s ease-in-out infinite; }
+.blob-b { animation: blob-drift 16s ease-in-out 4s  infinite; }
+
+/* Decorative crosses */
+.cross-a { animation: cross-blink 3.5s ease-in-out 0s   infinite; }
+.cross-b { animation: cross-blink 3.5s ease-in-out 1.2s infinite; }
+.cross-c { animation: cross-blink 3.5s ease-in-out 2.4s infinite; }
+
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — LOGO GLOW
+═══════════════════════════════════════════════════ */
+.logo-icon {
+  animation: logo-glow 3s ease-in-out infinite;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — BADGE DOT PING
+═══════════════════════════════════════════════════ */
+.badge-dot {
+  position: relative;
+}
+.badge-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #60a5fa;
+  animation: dot-ping 2s ease-out infinite;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — SHIMMER HEADLINE
+═══════════════════════════════════════════════════ */
+.hero-shimmer {
+  background: linear-gradient(
+    90deg,
+    #93c5fd 0%,
+    #bfdbfe 25%,
+    #e0f2fe 50%,
+    #bfdbfe 75%,
+    #93c5fd 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3.5s linear infinite;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — FEATURE ITEMS STAGGER
+═══════════════════════════════════════════════════ */
+.feat-1 { animation: slide-up 0.7s ease-out 0.4s both; }
+.feat-2 { animation: slide-up 0.7s ease-out 0.6s both; }
+.feat-3 { animation: slide-up 0.7s ease-out 0.8s both; }
+
+.feature-item {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.feature-item:hover {
+  transform: translateX(4px);
+  opacity: 0.95;
+}
+.feature-item:hover .feat-icon {
+  background: rgba(255,255,255,0.18) !important;
+  border-color: rgba(255,255,255,0.28) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — TRUST BADGES
+═══════════════════════════════════════════════════ */
+.trust-1 { animation: trust-reveal 0.6s ease-out 1.0s both; }
+.trust-2 { animation: trust-reveal 0.6s ease-out 1.2s both; }
+.trust-3 { animation: trust-reveal 0.6s ease-out 1.4s both; }
+
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — ENTRANCE
+═══════════════════════════════════════════════════ */
+.panel-right {
+  animation: slide-right 0.7s ease-out 0.1s both;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — ANIMATED TOP BAR
+═══════════════════════════════════════════════════ */
+.top-bar {
+  background: linear-gradient(
+    90deg,
+    #0f2d52, #1d6fb8, #60a5fa, #38bdf8, #60a5fa, #1d6fb8, #0f2d52
+  );
+  background-size: 300% auto;
+  animation: bar-flow 4s linear infinite;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — FORM ELEMENTS STAGGER
+═══════════════════════════════════════════════════ */
+.form-logo    { animation: slide-up 0.6s ease-out 0.2s both; }
+.form-heading { animation: slide-up 0.6s ease-out 0.35s both; }
+.form-notice  { animation: slide-up 0.6s ease-out 0.5s both; }
+.form-fields  { animation: slide-up 0.6s ease-out 0.6s both; }
+.form-btn     { animation: slide-up 0.6s ease-out 0.75s both; }
+.form-footer  { animation: slide-up 0.6s ease-out 0.9s both; }
+
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — SIGN IN BUTTON
+═══════════════════════════════════════════════════ */
+.btn-signin {
+  background: linear-gradient(
+    135deg,
+    #0f2d52 0%, #1d6fb8 50%, #3b82f6 100%
+  );
+  background-size: 200% auto;
+  transition: background-position 0.4s ease, box-shadow 0.3s ease, transform 0.15s ease;
+  box-shadow: 0 4px 14px rgba(15,45,82,0.4);
+}
+.btn-signin:hover:not(:disabled) {
+  background-position: right center;
+  box-shadow: 0 6px 24px rgba(29,111,184,0.55), 0 0 0 3px rgba(96,165,250,0.2);
+  transform: translateY(-1px);
+}
+.btn-signin:active:not(:disabled) {
+  transform: translateY(0);
+}
+/* Subtle pulse on idle to draw attention */
+.btn-signin:not(:disabled) {
+  animation: ring-pulse 3s ease-out 2s infinite;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — INPUT FOCUS GLOW
+═══════════════════════════════════════════════════ */
+.login-input {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.login-input:focus {
+  outline: none;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15), 0 1px 4px rgba(59,130,246,0.1);
+  background: #fff !important;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — FLOATING PARTICLES (decorative +)
+═══════════════════════════════════════════════════ */
+.particle {
+  position: absolute;
+  font-weight: 900;
+  color: #1d6fb8;
+  pointer-events: none;
+  user-select: none;
+}
+.p1 { font-size: 42px; top: 8%;  right: 6%;  animation: particle-float 7s ease-in-out 0s   infinite; }
+.p2 { font-size: 24px; top: 35%; right: 3%;  animation: particle-float 9s ease-in-out 2s   infinite; }
+.p3 { font-size: 18px; bottom: 20%; right: 8%; animation: particle-float 6s ease-in-out 4s infinite; }
+.p4 { font-size: 30px; bottom: 10%; right: 2%; animation: particle-float 11s ease-in-out 1s infinite; }

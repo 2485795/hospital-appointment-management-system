@@ -1,0 +1,18 @@
+/* ── Admin diagnostics ────────────────────────────────── */
+
+/* Service health indicator pulse */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+.status-ok    { color: rgb(22 163 74); }
+.status-warn  { color: rgb(234 88 12); animation: status-pulse 2s infinite; }
+.status-error { color: rgb(220 38 38); animation: status-pulse 1s infinite; }
+
+/* Metric card */
+.metric-card {
+  transition: box-shadow 0.2s;
+}
+.metric-card:hover {
+  box-shadow: 0 4px 16px rgba(88, 38, 192, 0.08);
+}

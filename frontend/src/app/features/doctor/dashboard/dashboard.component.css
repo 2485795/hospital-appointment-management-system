@@ -1,0 +1,93 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Doctor Dashboard
+   Theme: Emerald Green  (#15803d · #22c55e)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:host { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.qa-section { animation: fadeUp 0.40s ease both; }
+.stat-grid  { animation: fadeUp 0.44s ease both; }
+.appt-card  { animation: fadeUp 0.48s ease both; }
+.quote-card { animation: fadeUp 0.52s ease both; }
+
+/* ── Quick-action cards ── */
+.qa-card {
+  border-radius: 16px;
+  transition: box-shadow 0.20s ease;
+}
+.qa-card:hover { box-shadow: 0 4px 16px rgba(21, 128, 61, 0.13); }
+.qa-icon  { position: relative; z-index: 1; }
+.qa-label {
+  position: relative;
+  z-index: 1;
+  transition: color 0.18s;
+}
+.qa-card:nth-child(1):hover .qa-label { color: #15803d; }
+.qa-card:nth-child(2):hover .qa-label { color: #6d28d9; }
+.qa-card:nth-child(3):hover .qa-label { color: #92400e; }
+.qa-card:nth-child(4):hover .qa-label { color: #1d4ed8; }
+
+/* ── Stat-card wrappers ── */
+.stat-wrap {
+  border-radius: 20px;
+  transition: box-shadow 0.20s ease;
+}
+.stat-wrap:nth-child(1) { animation: fadeUp 0.40s 0.06s ease both; }
+.stat-wrap:nth-child(2) { animation: fadeUp 0.40s 0.10s ease both; }
+.stat-wrap:nth-child(3) { animation: fadeUp 0.40s 0.14s ease both; }
+.stat-wrap:nth-child(4) { animation: fadeUp 0.40s 0.18s ease both; }
+.stat-wrap:hover { box-shadow: 0 4px 16px rgba(21, 128, 61, 0.12); }
+.stat-wrap app-stat-card { display: block; height: 100%; }
+
+/* ── Today's appointments ── */
+.appt-card-hdr {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.today-row { transition: background-color 0.15s ease; }
+.today-row:hover {
+  background-color: #f0fdf4;
+  box-shadow: inset 3px 0 0 #22c55e;
+}
+.today-row td               { padding-top: 10px; padding-bottom: 10px; }
+.today-row td:first-child   { padding-left: 10px; }
+
+/* ── Quote card (Daily Inspiration) ── */
+.quote-card {
+  background: linear-gradient(145deg, #f0fdf4 0%, #ffffff 60%);
+  position: relative;
+  overflow: hidden;
+}
+.quote-body { padding: 6px 12px 32px 12px; }
+.quote-open, .quote-close {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 5rem;
+  line-height: 1;
+  font-weight: 900;
+  color: #bbf7d0;
+  user-select: none;
+  position: absolute;
+  pointer-events: none;
+}
+.quote-open  { top: -14px; left: -4px; }
+.quote-close { bottom: -4px; right: -2px; }
+.quote-text {
+  position: relative;
+  z-index: 1;
+  font-size: 0.925rem;
+  font-style: italic;
+  line-height: 1.70;
+  color: #374151;
+  padding: 8px 8px 8px 28px;
+}
+.quote-author { color: #15803d; font-weight: 600; }
+.quote-leaf   { display: inline-block; }
+
+/* ── Links ── */
+.hover-link { transition: color 0.18s; }

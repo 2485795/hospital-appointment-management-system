@@ -1,0 +1,577 @@
+  <app-topbar portal="admin" title="All Doctors" subtitle="Manage doctors and create new accounts" />
+
+  <!-- ── Doctor-created confirmation overlay ───────────────────────── -->
+  @if (createdDoctor(); as d) {
+
+    <!-- Blur backdrop -->
+    <div class="fixed inset-0 pointer-events-none"
+         style="background:rgba(20,8,50,0.32); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:50; animation:fadeIn .35s ease both;"></div>
+
+    <!-- Card — dead-centred via translate trick -->
+    <div style="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:calc(100% - 3rem); max-width:640px; z-index:51;">
+
+      <!-- Hero banner — admin purple gradient -->
+      <div class="rounded-2xl overflow-hidden mb-5 confirm-card"
+           style="background:linear-gradient(135deg,#1e0a42 0%,#3d1a8c 60%,#6d39d6 100%)">
+        <div class="flex flex-col items-center justify-center py-10 px-6 text-center">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4"
+               style="background:rgba(255,255,255,0.15); border:2px solid rgba(255,255,255,0.45)">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+                 stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </div>
+          <h1 class="text-white text-2xl font-extrabold tracking-tight">Doctor Account Created</h1>
+          <p class="text-white/70 text-sm mt-1.5">The credentials below have been provisioned. Share them securely with the doctor.</p>
+        </div>
+      </div>
+
+      <!-- Detail card -->
+      <div class="card overflow-hidden confirm-card" style="animation-delay:.08s">
+
+        <!-- Header -->
+        <div class="flex items-center gap-2.5 px-5 py-3 border-b border-ink-100 bg-ink-50">
+          <div class="w-7 h-7 rounded-lg grid place-content-center shrink-0"
+               style="background:#ede9fe; color:#6d28d9">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold tracking-widest text-ink-600 uppercase">
+            Doctor ID #{{ d.doctorId }} · User #{{ d.userId }}
+          </span>
+        </div>
+
+        <!-- Details grid -->
+        <div class="p-5 grid grid-cols-2 gap-5">
+
+          <!-- Name -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                 style="background:#ede9fe; color:#6d28d9">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-ink-400 mb-0.5">Full Name</div>
+              <div class="font-bold text-sm text-ink-900">Dr. {{ d.name }}</div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                 style="background:#ede9fe; color:#6d28d9">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-ink-400 mb-0.5">Email</div>
+              <div class="font-bold text-sm text-ink-900 break-all">{{ createdEmail() }}</div>
+            </div>
+          </div>
+
+          <!-- Specialisation -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                 style="background:#dbeefe; color:#0a4f87">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-ink-400 mb-0.5">Specialisation</div>
+              <div class="font-bold text-sm text-ink-900">{{ specName(d.specialisationId) }}</div>
+            </div>
+          </div>
+
+          <!-- Qualification -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                 style="background:#dcfce7; color:#15803d">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-ink-400 mb-0.5">Qualification</div>
+              <div class="font-bold text-sm text-ink-900">{{ d.qualificationLevel || '—' }}</div>
+            </div>
+          </div>
+
+          <!-- Experience -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                 style="background:#fef3c7; color:#b45309">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-ink-400 mb-0.5">Experience</div>
+              <div class="font-bold text-sm text-ink-900">{{ d.experience ?? 0 }} yr{{ (d.experience ?? 0) !== 1 ? 's' : '' }}</div>
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg grid place-content-center shrink-0"
+                 style="background:#f3f4f6; color:#4b5563">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-ink-400 mb-0.5">Phone</div>
+              <div class="font-bold text-sm text-ink-900">{{ d.phoneNumber || '—' }}</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Temp-password notice -->
+        <div class="mx-5 mb-5 rounded-xl px-4 py-3 flex gap-2.5 text-xs"
+             style="background:#faf5ff; border:1px solid #ddd6fe; color:#6d28d9">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" class="shrink-0 mt-px">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Temporary password: <strong class="font-mono select-all">{{ createdPassword() }}</strong> — ask the doctor to change it on first login.</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="px-5 pb-5 flex gap-3">
+          <button (click)="dismissCreated(); showCreate.set(true)"
+                  class="flex-1 py-2.5 rounded-xl text-center text-sm font-semibold transition hover:bg-ink-50"
+                  style="border:2px solid #e2e8f0; color:#374151">
+            Create Another
+          </button>
+          <button (click)="dismissCreated()"
+                  class="flex-1 py-2.5 rounded-xl text-center text-sm font-semibold text-white transition"
+                  style="background:linear-gradient(135deg,#1e0a42 0%,#3d1a8c 60%,#6d39d6 100%)">
+            View Doctor List
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <section class="px-8 pb-10 space-y-5">
+    <!-- Toolbar -->
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3 flex-wrap">
+        <input class="input max-w-sm" placeholder="Search…" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+        <select class="input w-auto" [ngModel]="spec()" (ngModelChange)="spec.set($event)">
+          <option value="">All specialisations</option>
+          @for (s of specs(); track s.specialisationId) { <option>{{ s.name }}</option> }
+        </select>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-ink-500">
+          {{ filtered().length }} of {{ data().length }}
+          @if (lastLoadedAt()) { · refreshed {{ lastLoadedAt() }} }
+        </div>
+        <button class="btn-outline-admin" (click)="reloadAll()" title="Reload list">
+          <app-icon name="check" /> Reload
+        </button>
+        <button class="btn-outline-admin" (click)="showSpecForm.set(!showSpecForm())">
+          <app-icon [name]="showSpecForm() ? 'x' : 'plus'" /> Specialisation
+        </button>
+        <button class="btn-admin" (click)="toggleCreate()">
+          <app-icon [name]="showCreate() ? 'x' : 'plus'" />
+          {{ showCreate() ? 'Cancel' : 'Create doctor account' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Add specialisation (inline mini-form) -->
+    @if (showSpecForm()) {
+      <div class="card p-4 flex items-end gap-3">
+        <div class="flex-1">
+          <label class="label">Specialisation name</label>
+          <input class="input" [(ngModel)]="newSpec" placeholder="Cardiology, Neurology, Orthopedics…" />
+        </div>
+        <button class="btn-admin" (click)="addSpec()" [disabled]="!newSpec.trim() || addingSpec()">
+          <app-icon name="check" /> @if (addingSpec()) { Adding… } @else { Add }
+        </button>
+      </div>
+    }
+
+    <!-- Create-doctor form -->
+    @if (showCreate()) {
+      <form [formGroup]="newDoctor" (ngSubmit)="createDoctor()"
+            class="rounded-2xl overflow-hidden border border-ink-100 shadow-sm" novalidate>
+
+        <!-- Form header -->
+        <div class="bg-admin-600 px-6 py-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-white/20 grid place-content-center text-white shrink-0">
+            <app-icon name="doctor" [size]="22" />
+          </div>
+          <div class="text-white">
+            <h3 class="font-bold text-lg">Onboard a New Doctor</h3>
+            <p class="text-white/75 text-sm">Creates login credentials and clinical profile in two steps.</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 space-y-6">
+
+          <!-- ============ Live Progress ============ -->
+          @if (step1State() !== 'idle' || step2State() !== 'idle') {
+            <div class="rounded-xl border border-ink-100 bg-admin-50/50 p-4 space-y-3">
+              <h4 class="text-sm font-bold text-admin-600 flex items-center gap-2">
+                <app-icon name="clock" [size]="15" /> Provisioning progress
+              </h4>
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-full grid place-content-center text-sm font-bold shrink-0"
+                      [ngClass]="badgeFor(step1State())">{{ markFor(step1State(), '1') }}</span>
+                <div class="min-w-0 flex-1 pt-1">
+                  <div class="font-semibold text-sm">Create user account</div>
+                  <div class="text-xs text-ink-500 break-all">{{ step1Detail() || 'Pending…' }}</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-full grid place-content-center text-sm font-bold shrink-0"
+                      [ngClass]="badgeFor(step2State())">{{ markFor(step2State(), '2') }}</span>
+                <div class="min-w-0 flex-1 pt-1">
+                  <div class="font-semibold text-sm">Save doctor profile</div>
+                  <div class="text-xs text-ink-500 break-all">{{ step2Detail() || 'Waiting for step 1…' }}</div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Section A: Credentials -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2 pb-2 border-b border-ink-100">
+              <div class="w-7 h-7 rounded-lg bg-admin-50 text-admin-600 grid place-content-center">
+                <app-icon name="lock" [size]="14" />
+              </div>
+              <span class="text-sm font-bold text-ink-700 uppercase tracking-wider">Login Credentials</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="label">Work email *</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none">
+                    <app-icon name="mail" [size]="15" />
+                  </span>
+                  <input class="input pl-9" type="email" formControlName="email" placeholder="dr.suresh@hospital.com" />
+                </div>
+                @if (err('email', 'required')) { <p class="text-xs text-rose-600 mt-1">Email is required.</p> }
+                @if (err('email', 'email'))    { <p class="text-xs text-rose-600 mt-1">Enter a valid email.</p> }
+              </div>
+              <div>
+                <label class="label">Initial password *</label>
+                <input class="input font-mono" type="text" formControlName="password"
+                       placeholder="Auto-generated after filling name & phone" />
+                @if (err('password', 'required')) { <p class="text-xs text-rose-600 mt-1">Password is required.</p> }
+                @if (err('password', 'pattern') || err('password', 'minlength')) {
+                  <p class="text-xs text-rose-600 mt-1">Needs upper, lower, digit, special char &amp; 8+ chars.</p>
+                }
+                <button type="button"
+                        class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-admin-600 bg-admin-50 hover:bg-admin-500 hover:text-white px-2.5 py-1 rounded-lg transition"
+                        (click)="suggestPassword()">
+                  <app-icon name="check" [size]="12" /> Auto-generate from name &amp; phone
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Clinical profile -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2 pb-2 border-b border-ink-100">
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 grid place-content-center">
+                <app-icon name="notes" [size]="14" />
+              </div>
+              <span class="text-sm font-bold text-ink-700 uppercase tracking-wider">Clinical Profile</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="label">Full name *</label>
+                <input class="input" formControlName="name" placeholder="e.g. Dr. Suresh Babu" />
+                @if (err('name', 'required'))  { <p class="text-xs text-rose-600 mt-1">Name is required.</p> }
+                @if (err('name', 'minlength')) { <p class="text-xs text-rose-600 mt-1">At least 2 characters.</p> }
+              </div>
+              <div>
+                <label class="label">Specialisation *</label>
+                <select class="input" formControlName="specialisationId">
+                  <option [ngValue]="null">— Select specialisation —</option>
+                  @for (s of specs(); track s.specialisationId) {
+                    <option [ngValue]="s.specialisationId">{{ s.name }}</option>
+                  }
+                </select>
+                @if (err('specialisationId', 'required')) { <p class="text-xs text-rose-600 mt-1">Specialisation is required.</p> }
+                @if (!specs().length) {
+                  <p class="text-xs text-amber-600 mt-1 flex items-center gap-1">
+                    <app-icon name="alert" [size]="12" /> Add a specialisation first using the button above.
+                  </p>
+                }
+              </div>
+              <div>
+                <label class="label">Qualification *</label>
+                <input class="input" formControlName="qualificationLevel" placeholder="MBBS, MD, MS, DNB…" />
+                @if (err('qualificationLevel', 'required')) { <p class="text-xs text-rose-600 mt-1">Qualification is required.</p> }
+              </div>
+              <div>
+                <label class="label">Experience (years) *</label>
+                <input class="input" type="number" min="0" max="60" formControlName="experience" />
+                @if (err('experience', 'required')) { <p class="text-xs text-rose-600 mt-1">Experience is required.</p> }
+                @if (err('experience', 'min'))      { <p class="text-xs text-rose-600 mt-1">Cannot be negative.</p> }
+              </div>
+              <div>
+                <label class="label">Phone (10 digits) *</label>
+                <input class="input" formControlName="phoneNumber" maxlength="10" placeholder="9876543210" />
+                @if (err('phoneNumber', 'required')) { <p class="text-xs text-rose-600 mt-1">Phone is required.</p> }
+                @if (err('phoneNumber', 'pattern'))  { <p class="text-xs text-rose-600 mt-1">Exactly 10 digits, no spaces.</p> }
+              </div>
+            </div>
+          </div>
+
+          <!-- Password preview tip -->
+          <div class="rounded-xl bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-800 flex items-start gap-2">
+            <app-icon name="alert" [size]="15" />
+            <span>The auto-generated password uses the doctor's <b>first name + last 4 phone digits</b> (e.g. <code class="bg-amber-100 px-1 rounded">Suresh@4210</code>). Share it securely — they can change it after first login.</span>
+          </div>
+
+          @if (createMsg())   { <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-3 flex items-center gap-2"><app-icon name="check" [size]="15" />{{ createMsg() }}</div> }
+          @if (createError()) { <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3">{{ createError() }}</div> }
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" class="btn-ghost" (click)="showCreate.set(false)">Cancel</button>
+            <button type="submit" class="btn-admin" [disabled]="creating()">
+              <app-icon name="check" />
+              @if (creating()) { Creating account… } @else { Create doctor account }
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+
+    <!-- Helpful onboarding hint when nobody exists yet -->
+    @if (!data().length && !showCreate()) {
+      <div class="card p-6 bg-gradient-to-br from-admin-50 to-white border-l-4 border-admin-500 flex items-start gap-4">
+        <span class="w-10 h-10 rounded-xl bg-admin-500 text-white grid place-content-center shrink-0">
+          <app-icon name="doctor" />
+        </span>
+        <div class="flex-1">
+          <h3 class="font-bold">Nobody's onboarded yet</h3>
+          <p class="text-sm text-ink-500 mt-1">
+            Click <b>Create doctor account</b> to issue login credentials.
+            The doctor then signs in and finishes their own profile (specialisation,
+            qualifications, phone) from the <b>My Profile</b> page in their portal.
+            That's the cleanest two-step onboarding.
+          </p>
+        </div>
+      </div>
+    }
+
+    <!-- List -->
+    <div class="card overflow-hidden">
+      <table class="w-full">
+        <thead class="text-left text-xs uppercase tracking-wider text-ink-500">
+          <tr>
+            <th class="py-3 px-6">Doctor</th>
+            <th class="py-3 px-6">Specialisation</th>
+            <th class="py-3 px-6">Experience</th>
+            <th class="py-3 px-6">Status</th>
+            <th class="py-3 px-6">Phone</th>
+            <th class="py-3 px-6 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ink-100">
+          @for (d of filtered(); track d.doctorId) {
+            <tr class="hover:bg-ink-50 cursor-pointer" (click)="viewDoctor(d)">
+              <td class="py-4 px-6">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-admin-50 text-admin-600 grid place-content-center text-xs font-bold">{{ initials(d.name) }}</div>
+                  <div>
+                    <div class="font-semibold">Dr. {{ d.name }}</div>
+                    <div class="text-xs text-ink-500">DOC-{{ d.doctorId }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-4 px-6 text-ink-500">{{ specName(d.specialisationId) }}</td>
+              <td class="py-4 px-6">{{ d.experience ?? 0 }} yrs</td>
+              <td class="py-4 px-6">
+                <span [ngClass]="d.isEmployed ? 'chip-ok' : 'chip-warn'">{{ d.isEmployed ? 'Available' : 'Off-duty' }}</span>
+              </td>
+              <td class="py-4 px-6 text-ink-500">{{ d.phoneNumber || '—' }}</td>
+              <td class="py-4 px-6 text-right">
+                <button class="btn-outline-admin text-xs" (click)="$event.stopPropagation(); viewDoctor(d)">View</button>
+              </td>
+            </tr>
+          }
+          @if (!filtered().length) {
+            <tr><td colspan="6" class="py-12 text-center text-ink-500">
+              <div class="space-y-1">
+                <app-icon name="doctor" [size]="36" cls="mx-auto opacity-50" />
+                <div class="font-semibold">No doctors yet</div>
+                <div class="text-xs">Click "Create doctor account" to add the first one.</div>
+              </div>
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Doctor detail panel ── -->
+    @if (selectedDoctor(); as d) {
+      <div class="card overflow-hidden border border-ink-100">
+
+        <!-- Panel header -->
+        <div class="bg-admin-600 px-6 py-5 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-white/20 grid place-content-center text-xl font-bold text-white shrink-0">
+              {{ initials(d.name) }}
+            </div>
+            <div class="text-white">
+              <h3 class="text-lg font-bold">Dr. {{ d.name }}</h3>
+              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                <span class="text-white/75 text-sm">{{ specName(d.specialisationId) }}</span>
+                <span class="text-white/50 text-sm">·</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-semibold"
+                      [ngClass]="d.isEmployed ? 'bg-emerald-400/20 text-emerald-100' : 'bg-amber-400/20 text-amber-100'">
+                  {{ d.isEmployed ? 'Available' : 'Off-duty' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-white border border-white/20 hover:bg-white/20 transition"
+                    (click)="closeDrawer()">
+              <app-icon name="x" [size]="14" /> Close
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 grid xl:grid-cols-2 gap-6">
+
+          <!-- Left: profile details -->
+          <div class="space-y-5">
+            <h4 class="font-bold text-ink-700 flex items-center gap-2">
+              <app-icon name="user" [size]="15" /> Profile Details
+            </h4>
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+              <div>
+                <dt class="text-ink-500 text-xs uppercase tracking-wide mb-0.5">Qualification</dt>
+                <dd class="font-semibold">{{ d.qualificationLevel || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-ink-500 text-xs uppercase tracking-wide mb-0.5">Experience</dt>
+                <dd class="font-semibold">{{ d.experience ?? 0 }} years</dd>
+              </div>
+              <div>
+                <dt class="text-ink-500 text-xs uppercase tracking-wide mb-0.5">Phone</dt>
+                <dd class="font-semibold">{{ d.phoneNumber || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-ink-500 text-xs uppercase tracking-wide mb-0.5">Email</dt>
+                <dd class="font-semibold truncate">{{ d.email || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-ink-500 text-xs uppercase tracking-wide mb-0.5">Doctor ID</dt>
+                <dd class="font-semibold">DOC-{{ d.doctorId }}</dd>
+              </div>
+              <div>
+                <dt class="text-ink-500 text-xs uppercase tracking-wide mb-0.5">Joined</dt>
+                <dd class="font-semibold">{{ d.createdAt ? (d.createdAt | date:'d MMM y') : '—' }}</dd>
+              </div>
+            </dl>
+
+            <!-- Room number — admin-only editable field -->
+            <div class="rounded-xl border border-ink-100 bg-ink-50 px-4 py-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs uppercase tracking-wide text-ink-500 mb-0.5">Room Number</div>
+                  @if (!roomEditing()) {
+                    <div class="font-semibold text-sm">{{ d.roomNumber || 'Not assigned' }}</div>
+                  }
+                </div>
+                @if (!roomEditing()) {
+                  <button class="btn-outline-admin text-xs px-3 py-1" (click)="startEditRoom()">
+                    <app-icon name="edit" [size]="13" /> Edit
+                  </button>
+                }
+              </div>
+              @if (roomEditing()) {
+                <div class="flex items-center gap-2 mt-2">
+                  <input class="input flex-1 text-sm py-1.5"
+                         placeholder="e.g. Room 204, OPD-3"
+                         [value]="roomValue()"
+                         (input)="roomValue.set($any($event.target).value)" />
+                  <button class="btn-admin text-xs px-3 py-1.5" (click)="saveRoom()" [disabled]="roomSaving()">
+                    @if (roomSaving()) { Saving… } @else { Save }
+                  </button>
+                  <button class="btn-outline-admin text-xs px-3 py-1.5" (click)="roomEditing.set(false)">Cancel</button>
+                </div>
+              }
+              @if (roomMsg()) {
+                <p class="text-xs mt-1.5" [class.text-emerald-600]="!roomMsg()?.startsWith('Room number')"
+                   [class.text-rose-600]="roomMsg()?.startsWith('Room number') === false && roomMsg() !== 'Room number updated.'">
+                  {{ roomMsg() }}
+                </p>
+              }
+            </div>
+
+            <!-- Stats strip -->
+            <div class="grid grid-cols-3 gap-3 mt-2">
+              <div class="rounded-xl bg-admin-50 border border-ink-100 p-3 text-center">
+                <div class="text-2xl font-bold text-admin-600">{{ docTotalAppts() }}</div>
+                <div class="text-xs text-ink-500 mt-0.5">Total appts</div>
+              </div>
+              <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-center">
+                <div class="text-2xl font-bold text-emerald-700">{{ docCompletedAppts() }}</div>
+                <div class="text-xs text-ink-500 mt-0.5">Completed</div>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-100 p-3 text-center">
+                <div class="text-2xl font-bold text-amber-700">{{ docScheduledAppts() }}</div>
+                <div class="text-xs text-ink-500 mt-0.5">Upcoming</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: recent appointments -->
+          <div class="space-y-4">
+            <h4 class="font-bold text-ink-700 flex items-center gap-2">
+              <app-icon name="calendar" [size]="15" /> Recent Appointments
+            </h4>
+
+            @if (docApptsLoading()) {
+              <div class="text-sm text-ink-500">Loading appointments…</div>
+            } @else if (!docAppointments().length) {
+              <div class="rounded-xl bg-ink-50 border border-ink-100 p-6 text-center text-sm text-ink-500">
+                No appointments found for this doctor.
+              </div>
+            } @else {
+              <div class="divide-y divide-ink-100 rounded-xl border border-ink-100 overflow-hidden max-h-64 overflow-y-auto">
+                @for (a of docAppointments(); track a.appointmentId) {
+                  <div class="px-4 py-3 flex items-center gap-3 hover:bg-ink-50 bg-white">
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium text-sm truncate">{{ a.patientName }}</div>
+                      <div class="text-xs text-ink-500">{{ a.appointmentDate | date:'d MMM y' }} · {{ a.slotTime }}</div>
+                    </div>
+                    <span class="text-[11px] shrink-0 px-2 py-0.5 rounded-full font-semibold"
+                          [ngClass]="a.status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700'
+                                   : a.status === 'CANCELLED' ? 'bg-rose-50 text-rose-700'
+                                   : 'bg-blue-50 text-blue-700'">
+                      {{ a.status | titlecase }}
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </section>

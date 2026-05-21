@@ -1,0 +1,18 @@
+/* ── Doctor schedule ──────────────────────────────────── */
+
+/* Availability slot */
+.slot {
+  transition: background-color 0.12s, border-color 0.12s;
+  cursor: pointer;
+}
+.slot.available {
+  background-color: rgb(240 253 244);
+  border-color: rgb(14 143 110 / 0.3);
+}
+.slot.available:hover {
+  background-color: rgb(220 252 231);
+}
+.slot.blocked {
+  background-color: rgb(255 241 242);
+  border-color: rgb(225 29 72 / 0.25);
+}

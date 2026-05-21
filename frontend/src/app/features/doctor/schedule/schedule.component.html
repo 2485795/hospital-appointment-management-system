@@ -1,0 +1,107 @@
+  <app-topbar portal="doctor" title="My Schedule" subtitle="Open up consultation slots for patients" />
+
+  @if (needsProfileSetup()) {
+    <div class="mx-8 mt-2 mb-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 flex items-center justify-between gap-4 fade-in">
+      <div class="flex items-start gap-3">
+        <app-icon name="alert" cls="shrink-0 mt-0.5" />
+        <div>
+          <div class="font-semibold">Finish setting up your profile</div>
+          <div class="text-sm">Patients can't book you yet because your profile is missing.</div>
+        </div>
+      </div>
+      <a routerLink="/doctor/profile" class="btn-doctor"><app-icon name="user" /> Complete profile</a>
+    </div>
+  }
+
+  <section class="px-8 pb-10 grid xl:grid-cols-3 gap-6">
+    <!-- ─────── Left column: add slots + quick presets ─────── -->
+    <aside class="xl:col-span-1 space-y-6">
+      <div class="card p-6 space-y-4">
+        <h3 class="font-bold flex items-center gap-2"><app-icon name="plus" /> Add slots</h3>
+
+        <div>
+          <label class="label">Date</label>
+          <input class="input" type="date" [(ngModel)]="date" [min]="todayIso" (change)="reload()" />
+        </div>
+
+        <div>
+          <label class="label">Times <span class="text-ink-500 font-normal">(comma-separated, 24h HH:mm)</span></label>
+          <input class="input" placeholder="09:00, 09:30, 10:00, 10:30" [(ngModel)]="times" />
+          <p class="text-xs text-ink-500 mt-1">Tip: use one of the presets below to fill this for you.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-ghost text-xs" (click)="preset('morning')">Morning 9-12</button>
+          <button type="button" class="btn-ghost text-xs" (click)="preset('afternoon')">Afternoon 2-5</button>
+          <button type="button" class="btn-ghost text-xs" (click)="preset('evening')">Evening 6-8</button>
+          <button type="button" class="btn-ghost text-xs" (click)="times = ''">Clear</button>
+        </div>
+
+        <button class="btn-doctor w-full justify-center"
+                [disabled]="!doctorId() || saving()" (click)="bulkAdd()">
+          <app-icon name="plus" />
+          @if (saving()) { Saving… } @else { Add {{ parsed().length || '' }} slot{{ parsed().length === 1 ? '' : 's' }} }
+        </button>
+
+        @if (msg())   { <div class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm px-3 py-2 fade-in">{{ msg() }}</div> }
+        @if (error()) { <div class="rounded-lg bg-rose-50    border border-rose-100    text-rose-700    text-sm px-3 py-2 fade-in">{{ error() }}</div> }
+      </div>
+
+      <!-- Stats panel -->
+      <div class="card p-6 space-y-3">
+        <h4 class="font-semibold text-sm text-ink-500 uppercase tracking-wider">For {{ date | date:'d MMM' }}</h4>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-emerald-50 p-3">
+            <div class="text-2xl font-extrabold text-emerald-700">{{ countByStatus('AVAILABLE') }}</div>
+            <div class="text-xs text-emerald-700/70">Available</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 p-3">
+            <div class="text-2xl font-extrabold text-rose-700">{{ countByStatus('BOOKED') }}</div>
+            <div class="text-xs text-rose-700/70">Booked</div>
+          </div>
+          <div class="rounded-xl bg-ink-100 p-3">
+            <div class="text-2xl font-extrabold text-ink-900">{{ countByStatus('BLOCKED') }}</div>
+            <div class="text-xs text-ink-500">Blocked</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ─────── Right column: day view ─────── -->
+    <div class="card p-6 xl:col-span-2 space-y-4 min-h-[28rem]">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold">Slots — {{ date | date:'EEE, d MMM y' }}</h3>
+        <div class="text-xs flex items-center gap-3 text-ink-500">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Available</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Held</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Booked</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ink-500"></span> Blocked</span>
+        </div>
+      </div>
+
+      <!-- Stable-height grid: skeletons → empty → real slots -->
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 min-h-[20rem] content-start">
+        @if (loading()) {
+          @for (_ of skeletons; track $index) { <div class="skeleton h-16"></div> }
+        } @else if (!sorted().length) {
+          <div class="col-span-full grid place-content-center text-center py-12 text-ink-500">
+            <app-icon name="clock" [size]="32" cls="mx-auto opacity-60 mb-2" />
+            <div class="font-semibold">No slots for this date</div>
+            <div class="text-xs">Add some on the left to start receiving bookings.</div>
+          </div>
+        } @else {
+          @for (s of sorted(); track s.slotId) {
+            <div class="rounded-xl p-3 text-center border transition fade-in"
+                 [ngClass]="badge(s.status)">
+              <div class="text-sm font-semibold">{{ to12h(s.startTime) }}</div>
+              <div class="text-[10px] uppercase tracking-wider opacity-80 mt-1">{{ s.status }}</div>
+              @if (s.status === 'AVAILABLE') {
+                <button type="button" class="mt-2 text-[11px] underline opacity-90 hover:opacity-100"
+                        (click)="block(s)">Block</button>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </section>

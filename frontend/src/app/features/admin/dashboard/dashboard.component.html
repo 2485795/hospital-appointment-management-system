@@ -1,0 +1,163 @@
+  <app-topbar portal="admin" title="Admin Dashboard" [subtitle]="now() + ' · City General Hospital'" />
+
+  <section class="px-8 pb-10 space-y-6">
+
+    <!-- ───────── Quick actions ─────────
+         Only TWO actions: things only an admin can do.
+         Sidebar handles plain navigation; we don't duplicate it here.
+    -->
+    <div class="qa-section grid sm:grid-cols-2 gap-3">
+      <button class="qa-card card px-5 py-4 flex items-center gap-3"
+              (click)="goCreateDoctor()">
+        <span class="qa-icon w-10 h-10 rounded-xl bg-admin-50 text-admin-600 grid place-content-center">
+          <app-icon name="doctor" />
+        </span>
+        <div class="min-w-0">
+          <div class="qa-label font-semibold">Create doctor account</div>
+          <div class="qa-sub-label text-xs text-ink-500">Issue login credentials for a new clinician</div>
+        </div>
+      </button>
+
+      <a routerLink="/admin/appointments" [queryParams]="{ when: 'today' }"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 grid place-content-center">
+          <app-icon name="calendar" />
+        </span>
+        <div class="min-w-0">
+          <div class="qa-label font-semibold">Today's appointments</div>
+          <div class="qa-sub-label text-xs text-ink-500">
+            {{ todayCount() }} scheduled · {{ completedToday() }} completed
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- ───────── Stats ───────── -->
+    <div class="stat-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="stat-wrap">
+        <app-stat-card label="Total patients" [value]="patients().length" sub="Self-registered"
+                       icon="users" iconBg="#dbeefe" iconFg="#0a4f87" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Active doctors" [value]="activeDoctors()"
+                       [sub]="(doctors().length - activeDoctors()) + ' off-duty'"
+                       icon="doctor" iconBg="#dcfce7" iconFg="#15803d" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Specialisations" [value]="specs().length"
+                       sub="Departments covered" icon="hospital" iconBg="#ede9fe" iconFg="#6d28d9" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Today's bookings" [value]="todayCount()"
+                       [sub]="cancelledToday() + ' cancelled today'"
+                       icon="calendar" iconBg="#fef3c7" iconFg="#b45309" />
+      </div>
+    </div>
+
+    <!-- ───────── Two-column overview ───────── -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+      <!-- Recent patients -->
+      <div class="patients-card card p-6">
+        <div class="data-card-hdr flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold">Recent patients</h3>
+            <p class="text-xs text-ink-500 mt-0.5">Patients self-register; admins can view &amp; deactivate.</p>
+          </div>
+          <a routerLink="/admin/patients"
+             class="hover-link text-sm text-admin-600 font-semibold whitespace-nowrap">View all →</a>
+        </div>
+
+        @if (!patients().length) {
+          <div class="text-center py-8 text-sm text-ink-500">
+            <app-icon name="users" [size]="28" cls="mx-auto opacity-50 mb-2" />
+            No patients have registered yet.
+          </div>
+        } @else {
+          <table class="w-full text-sm">
+            <thead class="text-left text-xs uppercase tracking-wider text-ink-500">
+              <tr>
+                <th class="py-2">Patient</th>
+                <th class="py-2">Age</th>
+                <th class="py-2">Blood</th>
+                <th class="py-2">Joined</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100">
+              @for (p of patients().slice(0, 5); track p.patientId) {
+                <tr class="table-row">
+                  <td class="py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="row-avatar w-8 h-8 rounded-full bg-emerald-50 text-emerald-700
+                                  text-xs grid place-content-center font-bold">
+                        {{ initials(p.name) }}
+                      </div>
+                      {{ p.name || '—' }}
+                    </div>
+                  </td>
+                  <td class="py-3">{{ p.age || '—' }}</td>
+                  <td class="py-3">{{ p.bloodGroup || '—' }}</td>
+                  <td class="py-3 text-ink-500">{{ p.createdAt ? (p.createdAt | date:'d MMM') : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <!-- Doctors -->
+      <div class="doctors-card card p-6">
+        <div class="data-card-hdr flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold">Doctors</h3>
+            <p class="text-xs text-ink-500 mt-0.5">Admin onboards · doctor completes profile.</p>
+          </div>
+          <a routerLink="/admin/doctors"
+             class="hover-link text-sm text-admin-600 font-semibold whitespace-nowrap">View all →</a>
+        </div>
+
+        @if (!doctors().length) {
+          <div class="text-center py-8 text-sm text-ink-500">
+            <app-icon name="doctor" [size]="28" cls="mx-auto opacity-50 mb-2" />
+            <div class="mb-2">Nobody onboarded yet.</div>
+            <button class="text-admin-600 font-semibold text-xs hover:underline"
+                    (click)="goCreateDoctor()">Create the first doctor →</button>
+          </div>
+        } @else {
+          <table class="w-full text-sm">
+            <thead class="text-left text-xs uppercase tracking-wider text-ink-500">
+              <tr>
+                <th class="py-2">Doctor</th>
+                <th class="py-2">Specialisation</th>
+                <th class="py-2">Exp.</th>
+                <th class="py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100">
+              @for (d of doctors().slice(0, 5); track d.doctorId) {
+                <tr class="table-row">
+                  <td class="py-3">
+                    <div class="flex items-center gap-3">
+                      <div class="row-avatar w-8 h-8 rounded-full bg-violet-50 text-violet-700
+                                  text-xs grid place-content-center font-bold">
+                        {{ initials(d.name) }}
+                      </div>
+                      Dr. {{ d.name }}
+                    </div>
+                  </td>
+                  <td class="py-3 text-ink-500">{{ specName(d.specialisationId) }}</td>
+                  <td class="py-3">{{ d.experience ?? 0 }} yrs</td>
+                  <td class="py-3">
+                    <span [ngClass]="d.isEmployed ? 'chip-ok' : 'chip-warn'">
+                      {{ d.isEmployed ? 'Available' : 'Off-duty' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+    </div>
+  </section>

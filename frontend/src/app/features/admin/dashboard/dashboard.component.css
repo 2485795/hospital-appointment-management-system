@@ -1,0 +1,169 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Admin Dashboard  — Rich UI  v2
+   Theme: Royal Violet  (#6d28d9 · #8b5cf6 · #ede9fe)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:host { display: block; }
+
+/* ── Keyframes ──────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.80); }
+  65%  { transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1);    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Quick-action cards  (2 cards for admin)
+   ══════════════════════════════════════════════════════════════════════ */
+.qa-section { animation: fadeUp 0.48s 0.06s ease both; }
+
+.qa-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  text-align: left;
+  transition: transform 0.30s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.30s ease;
+}
+
+/* Coloured top-stripe */
+.qa-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.qa-card:nth-child(1)::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.qa-card:nth-child(2)::before { background: linear-gradient(90deg, #10b981, #34d399); }
+
+/* Colour-wash overlay */
+.qa-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.qa-card:nth-child(1)::after { background: linear-gradient(135deg, rgba(237,233,254,.50) 0%, transparent 70%); }
+.qa-card:nth-child(2)::after { background: linear-gradient(135deg, rgba(209,250,229,.50) 0%, transparent 70%); }
+
+.qa-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 36px rgba(109, 40, 217, 0.14);
+}
+.qa-card:hover::before,
+.qa-card:hover::after { opacity: 1; }
+.qa-card:active       { transform: translateY(-2px); transition-duration: 0.10s; }
+
+/* Icon bounce */
+.qa-icon {
+  position: relative; z-index: 1;
+  transition: transform 0.30s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.qa-card:hover .qa-icon { transform: scale(1.22) rotate(-8deg); }
+
+/* Label colour shift */
+.qa-label {
+  position: relative; z-index: 1;
+  transition: color 0.20s;
+}
+.qa-card:nth-child(1):hover .qa-label { color: #6d28d9; }
+.qa-card:nth-child(2):hover .qa-label { color: #065f46; }
+.qa-sub-label {
+  position: relative; z-index: 1;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Stat-card wrappers
+   ══════════════════════════════════════════════════════════════════════ */
+.stat-grid { animation: fadeUp 0.48s 0.14s ease both; }
+
+.stat-wrap {
+  border-radius: 20px;
+  animation: popIn 0.45s ease both;
+  transition: transform 0.30s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.30s ease;
+}
+.stat-wrap:nth-child(1) { animation-delay: 0.18s; }
+.stat-wrap:nth-child(2) { animation-delay: 0.24s; }
+.stat-wrap:nth-child(3) { animation-delay: 0.30s; }
+.stat-wrap:nth-child(4) { animation-delay: 0.36s; }
+
+.stat-wrap:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 44px rgba(109, 40, 217, 0.13);
+}
+.stat-wrap app-stat-card { display: block; height: 100%; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Data overview cards (patients + doctors)
+   ══════════════════════════════════════════════════════════════════════ */
+.patients-card { animation: fadeUp 0.48s 0.30s ease both; }
+.doctors-card  { animation: fadeUp 0.48s 0.38s ease both; }
+
+/* Section-header gradient divider */
+.data-card-hdr {
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1.5px solid transparent;
+}
+.patients-card .data-card-hdr {
+  background:
+    linear-gradient(white, white)               padding-box,
+    linear-gradient(90deg, #bfdbfe, transparent) border-box;
+}
+.doctors-card .data-card-hdr {
+  background:
+    linear-gradient(white, white)               padding-box,
+    linear-gradient(90deg, #ddd6fe, transparent) border-box;
+}
+
+/* Table row hover — inset box-shadow is the reliable way to accent <tr> elements */
+.table-row {
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Patients table — blue accent */
+.patients-card .table-row:hover {
+  background-color: #eff6ff;
+  box-shadow: inset 3px 0 0 #3b82f6;
+}
+
+/* Doctors table — violet accent */
+.doctors-card .table-row:hover {
+  background-color: #f5f3ff;
+  box-shadow: inset 3px 0 0 #8b5cf6;
+}
+
+/* Row avatar bounce */
+.row-avatar {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.table-row:hover .row-avatar { transform: scale(1.14); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Animated underline links
+   ══════════════════════════════════════════════════════════════════════ */
+.hover-link {
+  position: relative;
+  transition: color 0.20s;
+}
+.hover-link::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.20s;
+}
+.hover-link:hover::after { transform: scaleX(1); }

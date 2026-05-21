@@ -1,0 +1,24 @@
+/* ── Doctor medical records ───────────────────────────── */
+
+/* Add record form slide-down */
+@keyframes form-slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+.form-enter {
+  animation: form-slide-down 0.2s ease-out both;
+}
+
+/* ── Side-panel record list items ───────────────────────── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0);    }
+}
+
+/* Limit-pill active button */
+.limit-pill-active {
+  background-color: #15803d;
+  color: #ffffff;
+  border-radius: 9999px;
+}
+

@@ -1,0 +1,137 @@
+  <app-topbar portal="admin" title="System Diagnostics" subtitle="Health checks across every service" />
+
+  <section class="px-8 pb-10 space-y-6">
+    <!-- Action bar -->
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div class="text-sm text-ink-500">
+        @if (lastRun()) { Last run · {{ lastRun() | date:'medium' }} } @else { Not yet run }
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button class="btn-outline-admin" (click)="run()" [disabled]="loading()">
+          <app-icon name="check" /> @if (loading()) { Running… } @else { Run all checks }
+        </button>
+        <button class="btn-danger" (click)="cleanCorrupt()" [disabled]="!corruptCount() || cleaning()">
+          <app-icon name="trash" /> @if (cleaning()) { Cleaning… } @else { Delete {{ corruptCount() }} corrupt slot(s) }
+        </button>
+      </div>
+    </div>
+
+    <!-- ─────────── Orphan doctor accounts (user but no profile) ─────────── -->
+    @if (orphanDoctors().length > 0) {
+      <div class="card p-5 border-l-4 border-rose-500 bg-rose-50/40 space-y-3">
+        <div class="flex items-start gap-3">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 grid place-content-center shrink-0">
+            <app-icon name="alert" />
+          </span>
+          <div class="flex-1">
+            <h3 class="font-bold">Doctor accounts without a profile</h3>
+            <p class="text-sm text-ink-500">
+              These users are role=DOCTOR in <code>hamsx.Users</code> but have
+              no row in <code>doctor_profiles</code>. They show up nowhere
+              and can't be picked by patients. Either ask them to sign in
+              and complete <code>/doctor/profile</code>, or delete the account.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          @for (u of orphanDoctors(); track u.userId) {
+            <div class="rounded-lg bg-white border border-ink-100 p-3 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-700 grid place-content-center text-xs font-bold">{{ initials(u.email) }}</div>
+              <div class="flex-1 min-w-0">
+                <div class="font-semibold text-sm">{{ u.email }}</div>
+                <div class="text-xs text-ink-500">UID-{{ u.userId }} · DOCTOR · {{ u.isActive ? 'active' : 'inactive' }}</div>
+              </div>
+              <button class="btn-danger text-xs" (click)="deleteUser(u)" [disabled]="deleting() === u.userId">
+                <app-icon name="trash" />
+                @if (deleting() === u.userId) { Deleting… } @else { Delete account }
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (deleteMsg()) {
+          <div class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm px-3 py-2">{{ deleteMsg() }}</div>
+        }
+      </div>
+    }
+
+    <!-- ─────────── Orphan-slot realignment (auto-detect + one-click fix) ─────────── -->
+    @if (orphanIds().length > 0) {
+      <div class="card p-5 border-l-4 border-amber-500 bg-amber-50/40 space-y-3">
+        <div class="flex items-start gap-3">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 grid place-content-center shrink-0">
+            <app-icon name="alert" />
+          </span>
+          <div class="flex-1">
+            <h3 class="font-bold">Slots saved against non-existent doctor profiles</h3>
+            <p class="text-sm text-ink-500">
+              Slots in the table reference these <code>doctor_id</code> values
+              that don't exist in <code>doctor_profiles</code>:
+              <b>{{ orphanIds().join(', ') }}</b>.
+              Patients picking real doctors (DOC-{{ profileIds().join(', DOC-') }})
+              never see them. Reassign them to a real doctor below:
+            </p>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          @for (oid of orphanIds(); track oid) {
+            <div class="rounded-lg bg-white border border-ink-100 p-3 flex items-center gap-3">
+              <span class="text-xs uppercase tracking-wider text-ink-500">Move slots from</span>
+              <span class="font-bold">doctor_id {{ oid }}</span>
+              <span class="text-xs text-ink-500">→</span>
+              <select class="input flex-1 text-sm" [(ngModel)]="realignTargets[oid]">
+                <option [ngValue]="undefined">— pick target doctor —</option>
+                @for (d of doctorOptions(); track d.doctorId) {
+                  <option [ngValue]="d.doctorId">Dr. {{ d.name }} (DOC-{{ d.doctorId }})</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+
+        <div class="flex justify-end">
+          <button class="btn-admin" (click)="applyRealign()" [disabled]="realigning() || !hasAnyTarget()">
+            <app-icon name="check" />
+            @if (realigning()) { Realigning… } @else { Apply realignment }
+          </button>
+        </div>
+
+        @if (realignMsg()) {
+          <div class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm px-3 py-2">{{ realignMsg() }}</div>
+        }
+      </div>
+    }
+
+    <!-- Health-check cards -->
+    @if (bundle()) {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        @for (c of checks(); track c.name) {
+          <div class="card p-5 flex items-start gap-4"
+               [ngClass]="c.ok ? 'border-l-4 border-emerald-500' : 'border-l-4 border-rose-500'">
+            <span class="w-9 h-9 rounded-xl grid place-content-center shrink-0"
+                  [ngClass]="c.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">
+              <app-icon [name]="c.ok ? 'check' : 'alert'" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold">{{ c.name }}</div>
+              <div class="text-sm text-ink-500 mt-1">{{ c.detail }}</div>
+              @if (c.hint && !c.ok) {
+                <div class="text-xs text-rose-600 mt-2">→ {{ c.hint }}</div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (loading()) {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        @for (_ of [1,2,3,4]; track $index) { <div class="skeleton h-24"></div> }
+      </div>
+    } @else {
+      <div class="card p-10 text-center text-ink-500">
+        Click "Run all checks" to query every backend service.
+      </div>
+    }
+
+  </section>

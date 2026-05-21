@@ -1,0 +1,129 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: hams-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:3000"
+              - "http://localhost:4200"
+              - "http://localhost:5173"
+              - "http://127.0.0.1:4200"
+            allowedMethods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"]
+            allowedHeaders: ["*"]
+            exposedHeaders: ["Location","Authorization"]
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: hams-auth
+          uri: lb://hams-auth
+          predicates:
+            - Path=/auth/**
+
+        - id: hams-medical-history
+          uri: lb://hams-medical
+          predicates:
+            - Path=/api/medical-history/**
+
+        - id: hams-medical-documents
+          uri: lb://hams-medical
+          predicates:
+            - Path=/api/documents/**
+
+        - id: appointment-service
+          uri: lb://appointment-service
+          predicates:
+            - Path=/api/appointments/**
+
+        - id: doctor-schedule-service
+          uri: lb://doctor-schedule-service
+          predicates:
+            - Path=/api/slots/**
+
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+
+        - id: profile-patient
+          uri: lb://profile-management-service
+          predicates:
+            - Path=/api/patient-profiles/**
+
+        - id: profile-doctor
+          uri: lb://profile-management-service
+          predicates:
+            - Path=/api/doctor-profiles/**
+
+        - id: profile-specialisation
+          uri: lb://profile-management-service
+          predicates:
+            - Path=/api/specialisations/**
+
+        - id: profile-diagnostics
+          uri: lb://profile-management-service
+          predicates:
+            - Path=/api/profiles/**
+
+# JWT (must match hams-auth exactly)
+jwt:
+  secret: HYEphbHLtAD82iN5zp8YHbEoI8Uz8kSOH6KBh4K0VVo=
+  issuer: hams-auth
+
+# Internal gateway HMAC secret (must match every downstream service)
+internal:
+  gateway:
+    secret: Po8Bzm62OViVqynHYG7KZ8Vh8+6OOkYtdI12SJFn7Rc=
+
+# Eureka client
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    # Fetch fresh service list every 5s so new instances are visible quickly
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+# Swagger aggregated UI at gateway
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: hams-auth
+        url: /v3/api-docs/hams-auth
+      - name: hams-medical
+        url: /v3/api-docs/hams-medical
+      - name: appointment-service
+        url: /v3/api-docs/appointment-service
+      - name: doctor-schedule-service
+        url: /v3/api-docs/doctor-schedule-service
+      - name: notification-service
+        url: /v3/api-docs/notification-service
+      - name: profile-management-service
+        url: /v3/api-docs/profile-management-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true

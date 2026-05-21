@@ -1,0 +1,132 @@
+  <app-topbar portal="patient" title="Book Appointment" subtitle="Three quick steps to confirm your visit" />
+
+  @if (!myProfile()) {
+    <div class="mx-8 mt-2 mb-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <app-icon name="alert" cls="shrink-0 mt-0.5" />
+        <div>
+          <div class="font-semibold">Complete your profile first</div>
+          <div class="text-sm">Add your name, age, blood group and phone before booking.</div>
+        </div>
+      </div>
+      <a class="btn-primary" href="/patient/profile"><app-icon name="user" /> My profile</a>
+    </div>
+  }
+
+  <section class="px-8 pb-10 grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <!-- ─── 1. Choose doctor ─── -->
+    <div class="card p-5 xl:col-span-2 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold">1 · Choose a doctor</h3>
+        <select class="input w-auto" [ngModel]="department()" (ngModelChange)="department.set($event)">
+          <option value="">All departments</option>
+          @for (s of specs(); track s.specialisationId) { <option>{{ s.name }}</option> }
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3 max-h-[28rem] overflow-y-auto pr-1">
+        @if (loadingDoctors()) {
+          @for (_ of [1,2,3,4]; track $index) { <div class="skeleton h-20"></div> }
+        } @else if (!filteredDoctors().length) {
+          <div class="col-span-full text-center text-ink-500 py-10">
+            <app-icon name="doctor" [size]="32" cls="mx-auto opacity-50 mb-2" />
+            <div class="font-semibold text-sm">No doctors available</div>
+            <p class="text-xs">Ask an administrator to onboard a doctor.</p>
+          </div>
+        } @else {
+          @for (d of filteredDoctors(); track d.doctorId) {
+            <button (click)="pickDoctor(d)"
+              class="text-left rounded-xl border p-4 transition"
+              [ngClass]="doctor()?.doctorId === d.doctorId ? 'border-brand-500 bg-brand-50' : 'border-ink-100 hover:border-brand-500'">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-brand-50 text-brand-600 grid place-content-center font-semibold">{{ initials(d.name) }}</div>
+                <div class="min-w-0">
+                  <div class="font-semibold truncate">Dr. {{ d.name }}</div>
+                  <div class="text-xs text-ink-500">{{ specName(d.specialisationId) }} · {{ d.experience ?? 0 }} yrs</div>
+                </div>
+              </div>
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ─── 2. Pick a slot ─── -->
+    <div class="card p-5 space-y-4 min-h-[26rem]">
+      <h3 class="font-bold">2 · Pick a slot</h3>
+
+      @if (!doctor()) {
+        <div class="text-sm text-ink-500 py-8 text-center">Select a doctor to see available slots.</div>
+      } @else {
+        <!-- Date strip: today + next 6 days -->
+        <div class="grid grid-cols-7 gap-1">
+          @for (d of dateStrip(); track d.iso) {
+            <button (click)="pickDate(d.iso)"
+              class="rounded-lg p-2 text-center transition border"
+              [ngClass]="selectedDate() === d.iso
+                ? 'bg-brand-500 text-white border-brand-500'
+                : 'bg-white border-ink-100 text-ink-900 hover:border-brand-500'">
+              <div class="text-[10px] uppercase tracking-wider opacity-80">{{ d.dow }}</div>
+              <div class="text-lg font-bold leading-none">{{ d.day }}</div>
+              <div class="text-[10px] opacity-70">{{ d.mon }}</div>
+            </button>
+          }
+        </div>
+
+        <!-- Slots for the selected date -->
+        @if (loadingSlots()) {
+          <div class="grid grid-cols-3 gap-2">
+            @for (_ of [1,2,3,4,5,6]; track $index) { <div class="skeleton h-10"></div> }
+          </div>
+        } @else if (!daySlots().length) {
+          <div class="text-center py-8">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 grid place-content-center mb-3">
+              <app-icon name="clock" [size]="22" />
+            </div>
+            <div class="font-semibold text-sm text-ink-900">No slots on this day</div>
+            <p class="text-xs text-ink-500 mt-1">Please select a different date.</p>
+          </div>
+        } @else {
+          <div class="grid grid-cols-3 gap-2 max-h-72 overflow-y-auto">
+            @for (s of daySlots(); track s.slotId) {
+              <button (click)="pickSlot(s)"
+                [disabled]="isPast(s)"
+                [title]="isPast(s) ? 'This time has already passed' : ''"
+                class="px-2 py-2 rounded-lg text-sm font-semibold border transition"
+                [ngClass]="
+                  isPast(s)            ? 'bg-ink-100 border-ink-100 text-ink-500 line-through cursor-not-allowed' :
+                  slot()?.slotId === s.slotId ? 'bg-brand-500 text-white border-brand-500' :
+                                              'bg-emerald-50 border-emerald-100 text-emerald-700 hover:bg-emerald-100'">
+                {{ to12h(s.startTime) }}
+              </button>
+            }
+          </div>
+          @if (pastCountForDay() > 0) {
+            <p class="text-[11px] text-ink-500 text-center">
+              {{ pastCountForDay() }} of {{ daySlots().length }} slots on this day are already in the past.
+            </p>
+          }
+        }
+      }
+
+      <!-- Confirmation card -->
+      <div class="rounded-xl bg-ink-50 p-4 space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-ink-500">Doctor</span><span class="font-semibold">{{ doctor() ? 'Dr. ' + doctor()!.name : '—' }}</span></div>
+        <div class="flex justify-between"><span class="text-ink-500">Department</span><span class="font-semibold">{{ doctor() ? specName(doctor()!.specialisationId) : '—' }}</span></div>
+        <div class="flex justify-between"><span class="text-ink-500">When</span><span class="font-semibold">{{ slot() ? (slot()!.slotDate | date:'EEE, d MMM y') + ' · ' + to12h(slot()!.startTime) : '—' }}</span></div>
+      </div>
+
+      <button class="btn-primary w-full justify-center"
+              [disabled]="!slot() || booking() || !myProfile() || (slot() ? isPast(slot()!) : false)"
+              (click)="confirm()">
+        <app-icon name="check" />
+        @if (booking()) { Booking… }
+        @else if (!myProfile()) { Complete profile to book }
+        @else if (slot() && isPast(slot()!)) { This slot has passed }
+        @else { Confirm appointment }
+      </button>
+
+      @if (error())   { <div class="rounded-lg bg-rose-50    border border-rose-100    text-rose-700    text-xs px-3 py-2 fade-in">{{ error() }}</div> }
+      @if (success()) { <div class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs px-3 py-2 fade-in">{{ success() }}</div> }
+    </div>
+  </section>

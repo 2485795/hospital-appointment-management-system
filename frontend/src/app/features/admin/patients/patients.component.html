@@ -1,0 +1,235 @@
+  <app-topbar portal="admin" title="All Patients" subtitle="View and manage registered patients" />
+
+  <section class="px-8 pb-10 space-y-6">
+    <!-- Policy explainer -->
+    <div class="card p-4 bg-gradient-to-br from-emerald-50 to-white border-l-4 border-emerald-500 flex items-start gap-3">
+      <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 grid place-content-center shrink-0">
+        <app-icon name="shield" />
+      </span>
+      <div class="text-sm">
+        <div class="font-semibold">Patients self-register</div>
+        <p class="text-ink-500 mt-1">
+          Patient accounts are created by the patient themselves on the public sign-up page —
+          this is required for HIPAA-style consent and data ownership. As an admin you can
+          <b>view</b>, <b>search</b> and <b>deactivate</b> their accounts here, but cannot create
+          or edit them on their behalf.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Active patients ── -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <input class="input max-w-sm" placeholder="Search by name, blood group, phone…"
+               [ngModel]="q()" (ngModelChange)="q.set($event)" />
+        <div class="text-sm text-ink-500">{{ filtered().length }} of {{ data().length }} active</div>
+      </div>
+
+      <div class="card overflow-x-auto">
+        @if (loading()) {
+          <div class="p-8 text-center text-ink-500">Loading patient list…</div>
+        } @else if (!data().length) {
+          <div class="p-12 text-center space-y-2">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 grid place-content-center">
+              <app-icon name="users" [size]="26" />
+            </div>
+            <div class="font-semibold">No patients registered yet</div>
+            <p class="text-xs text-ink-500">Patients register themselves at <code class="px-1 bg-ink-100 rounded">/register</code>.</p>
+          </div>
+        } @else if (!filtered().length) {
+          <div class="p-10 text-center text-ink-500">No active patients match "{{ q() }}".</div>
+        } @else {
+          <table class="w-full min-w-[760px]">
+            <thead class="text-left text-xs uppercase tracking-wider text-ink-500 border-b border-ink-100">
+              <tr>
+                <th class="py-3 px-4">Patient</th>
+                <th class="py-3 px-4 w-12">Age</th>
+                <th class="py-3 px-4 w-16">Blood</th>
+                <th class="py-3 px-4 w-32">Phone</th>
+                <th class="py-3 px-4 w-52">Email</th>
+                <th class="py-3 px-4 w-28">Joined</th>
+                <th class="py-3 px-4 w-40 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100">
+              @for (p of filtered(); track p.patientId) {
+                <tr class="hover:bg-ink-50">
+                  <td class="py-3 px-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 text-xs grid place-content-center font-bold shrink-0">{{ initials(p.name) }}</div>
+                      <div>
+                        <div class="font-semibold text-sm">{{ p.name || '—' }}</div>
+                        <div class="text-xs text-ink-500">PAT-{{ p.patientId }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3 px-4 text-sm">{{ p.age || '—' }}</td>
+                  <td class="py-3 px-4 text-sm">{{ p.bloodGroup || '—' }}</td>
+                  <td class="py-3 px-4 text-sm text-ink-500">{{ p.contactDetails || '—' }}</td>
+                  <td class="py-3 px-4 text-sm text-ink-500 truncate max-w-0" [title]="p.email || ''">{{ p.email || '—' }}</td>
+                  <td class="py-3 px-4 text-sm text-ink-500 whitespace-nowrap">{{ p.createdAt ? (p.createdAt | date:'d MMM y') : '—' }}</td>
+                  <td class="py-3 px-4">
+                    <div class="flex items-center justify-end gap-2">
+                      <button class="btn-outline-admin text-xs px-3 py-1" (click)="view(p)">View</button>
+                      <button class="btn-danger text-xs px-3 py-1" (click)="deactivate(p)">Deactivate</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+
+    <!-- ── Deactivated patients ── -->
+    @if (deactivated().length) {
+      <div class="space-y-3">
+        <button class="flex items-center gap-2 text-sm font-semibold text-ink-500 hover:text-ink-900"
+                (click)="showDeactivated.set(!showDeactivated())">
+          <app-icon name="chevron-right" [size]="14"
+            [style.transform]="showDeactivated() ? 'rotate(90deg)' : 'rotate(0deg)'"
+            style="transition: transform 0.2s" />
+          Deactivated Accounts ({{ deactivated().length }})
+        </button>
+
+        @if (showDeactivated()) {
+          <div class="card overflow-x-auto border-rose-100">
+            <table class="w-full min-w-[640px]">
+              <thead class="text-left text-xs uppercase tracking-wider text-ink-500 border-b border-ink-100">
+                <tr>
+                  <th class="py-3 px-4">Patient</th>
+                  <th class="py-3 px-4 w-12">Age</th>
+                  <th class="py-3 px-4 w-16">Blood</th>
+                  <th class="py-3 px-4 w-32">Phone</th>
+                  <th class="py-3 px-4 w-52">Email</th>
+                  <th class="py-3 px-4 w-28">Joined</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-ink-100">
+                @for (p of deactivated(); track p.patientId) {
+                  <tr class="bg-rose-50/40 text-ink-500">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-400 text-xs grid place-content-center font-bold shrink-0">{{ initials(p.name) }}</div>
+                        <div>
+                          <div class="font-semibold text-sm line-through text-ink-500">{{ p.name || '—' }}</div>
+                          <div class="text-xs">PAT-{{ p.patientId }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-sm">{{ p.age || '—' }}</td>
+                    <td class="py-3 px-4 text-sm">{{ p.bloodGroup || '—' }}</td>
+                    <td class="py-3 px-4 text-sm">{{ p.contactDetails || '—' }}</td>
+                    <td class="py-3 px-4 text-sm truncate max-w-0" [title]="p.email || ''">{{ p.email || '—' }}</td>
+                    <td class="py-3 px-4 text-sm whitespace-nowrap">{{ p.createdAt ? (p.createdAt | date:'d MMM y') : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+  </section>
+
+  <!-- ══ Patient detail modal ══ -->
+  @if (selected(); as p) {
+    <div class="pat-overlay" (click)="closeDrawer()">
+      <div class="pat-modal" (click)="$event.stopPropagation()">
+
+        <!-- Gradient header -->
+        <div class="pat-modal-hdr">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="pat-modal-avatar">{{ initials(p.name) }}</div>
+              <div class="min-w-0">
+                <div class="text-white font-black text-xl leading-tight">{{ p.name || '—' }}</div>
+                <div class="text-blue-200 text-sm mt-0.5">PAT-{{ p.patientId }}</div>
+                <div class="text-blue-300 text-xs mt-0.5">Joined {{ p.createdAt | date:'d MMM y' }}</div>
+              </div>
+            </div>
+            <button class="pat-modal-close" (click)="closeDrawer()">✕</button>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="pat-modal-body">
+
+          <!-- Info grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+            <div class="pat-info-box">
+              <div class="pat-info-label">Date of Birth</div>
+              <div class="pat-info-value">{{ p.dateOfBirth || '—' }}</div>
+            </div>
+            <div class="pat-info-box">
+              <div class="pat-info-label">Age</div>
+              <div class="pat-info-value">{{ p.age || '—' }} yrs</div>
+            </div>
+            <div class="pat-info-box pat-info-blood">
+              <div class="pat-info-label">Blood Group</div>
+              <div class="pat-info-value">{{ p.bloodGroup || '—' }}</div>
+            </div>
+            <div class="pat-info-box">
+              <div class="pat-info-label">Phone</div>
+              <div class="pat-info-value">{{ p.contactDetails || '—' }}</div>
+            </div>
+            <div class="pat-info-box sm:col-span-2">
+              <div class="pat-info-label">Email</div>
+              <div class="pat-info-value" style="word-break:break-all" [title]="p.email || ''">{{ p.email || '—' }}</div>
+            </div>
+          </div>
+
+          <!-- Medical History -->
+          <div class="pat-modal-section-hdr">
+            <app-icon name="notes" [size]="14" /> Medical History
+          </div>
+
+          @if (historyLoading()) {
+            <div class="py-8 text-center text-sm text-ink-400">Loading records…</div>
+          } @else if (!history().length) {
+            <div class="py-8 text-center text-sm text-ink-400">No medical records found for this patient.</div>
+          } @else {
+            <div class="space-y-3 mt-3">
+              @for (h of history(); track h.historyId) {
+                <div class="pat-hist-card">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="font-semibold text-sm">{{ h.diagnosis || 'General Visit' }}</div>
+                    <div class="text-xs text-ink-400 bg-ink-50 border border-ink-100 px-2 py-0.5 rounded-full">
+                      {{ h.dateOfVisit | date:'d MMM y' }}
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-3 gap-2 text-xs">
+                    <div><span class="text-ink-400">Symptoms: </span><span class="font-medium text-ink-700">{{ h.symptoms || '—' }}</span></div>
+                    <div><span class="text-ink-400">Diagnosis: </span><span class="font-medium text-ink-700">{{ h.diagnosis || '—' }}</span></div>
+                    <div><span class="text-ink-400">Notes: </span><span class="font-medium text-ink-700">{{ h.notes || '—' }}</span></div>
+                  </div>
+                  @if (h.followUpDate) {
+                    <div class="text-xs text-blue-500 mt-2 font-medium">📅 Follow-up: {{ h.followUpDate | date:'d MMM y' }}</div>
+                  }
+                  @if (h.documents?.length) {
+                    <div class="mt-2 pt-2 border-t border-ink-100 flex flex-wrap gap-2">
+                      @for (d of h.documents; track d.documentId) {
+                        <a [href]="docUrl(d.documentId)"
+                           class="flex items-center gap-1 text-xs rounded-lg border border-blue-200 bg-blue-50 text-blue-600 px-2 py-1 hover:bg-blue-100">
+                          <app-icon name="download" [size]="11" /> {{ d.scanType }}
+                        </a>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+        </div>
+
+        <!-- Footer -->
+        <div class="pat-modal-footer">
+          <button class="pat-modal-back-btn" (click)="closeDrawer()">← Close</button>
+        </div>
+
+      </div>
+    </div>
+  }

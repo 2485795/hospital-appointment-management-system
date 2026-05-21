@@ -1,0 +1,10 @@
+/* ── App shell ────────────────────────────────────────── */
+
+/* Sidebar slide-in on mobile */
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+.sidebar-open {
+  animation: slide-in-left 0.25s ease-out both;
+}

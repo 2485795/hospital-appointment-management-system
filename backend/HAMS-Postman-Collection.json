@@ -1,0 +1,523 @@
+{
+  "info": {
+    "name": "HAMS Platform",
+    "description": "Hospital Appointment Management System.\n\nAll requests route through the API Gateway at http://localhost:8083.\n\nThree role-scoped JWTs are held as collection variables (jwtPatient, jwtDoctor, jwtAdmin). Login requests in the Authentication folder populate them automatically; every other request selects the correct token based on the role required by the endpoint.\n\nExecution order:\n  1. Authentication > Register (first-time setup, creates users)\n  2. Authentication > Login (populates the three JWT variables)\n  3. Profile Management (specialisation, then patient and doctor profiles)\n  4. Doctor Schedule (create slots)\n  5. Appointments (book, reschedule, cancel)\n  6. Medical History (create, update, delete records)\n  7. Notifications (view generated events)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8083", "description": "API Gateway base URL" },
+    { "key": "jwtPatient", "value": "" },
+    { "key": "jwtDoctor", "value": "" },
+    { "key": "jwtAdmin", "value": "" },
+    { "key": "patientUserId", "value": "" },
+    { "key": "doctorUserId", "value": "" },
+    { "key": "adminUserId", "value": "" },
+    { "key": "patientProfileId", "value": "" },
+    { "key": "doctorProfileId", "value": "" },
+    { "key": "specialisationId", "value": "1" },
+    { "key": "slotId", "value": "" },
+    { "key": "slotIdAlternate", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "historyId", "value": "" }
+  ],
+  "auth": { "type": "noauth" },
+  "item": [
+    {
+      "name": "Authentication",
+      "description": "User registration and login. Login responses are captured into jwtPatient, jwtDoctor, and jwtAdmin collection variables and reused by every other request.",
+      "item": [
+        {
+          "name": "Register patient",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.userId) pm.collectionVariables.set('patientUserId', body.userId);",
+              "if (body.token) pm.collectionVariables.set('jwtPatient', body.token);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"alice@hams.com\",\n  \"password\": \"password123\",\n  \"role\": \"PATIENT\",\n  \"phoneNumber\": \"9999999991\"\n}" },
+            "url": "{{gateway}}/auth/register",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Register doctor",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.userId) pm.collectionVariables.set('doctorUserId', body.userId);",
+              "if (body.token) pm.collectionVariables.set('jwtDoctor', body.token);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"dr.smith@hams.com\",\n  \"password\": \"password123\",\n  \"role\": \"DOCTOR\",\n  \"phoneNumber\": \"9999999992\"\n}" },
+            "url": "{{gateway}}/auth/register",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Register admin",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.userId) pm.collectionVariables.set('adminUserId', body.userId);",
+              "if (body.token) pm.collectionVariables.set('jwtAdmin', body.token);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@hams.com\",\n  \"password\": \"password123\",\n  \"role\": \"ADMIN\",\n  \"phoneNumber\": \"9999999993\"\n}" },
+            "url": "{{gateway}}/auth/register",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as patient",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "pm.test('Token issued', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+              "if (body.token) pm.collectionVariables.set('jwtPatient', body.token);",
+              "if (body.userId) pm.collectionVariables.set('patientUserId', body.userId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"alice@hams.com\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{gateway}}/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as doctor",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.token) pm.collectionVariables.set('jwtDoctor', body.token);",
+              "if (body.userId) pm.collectionVariables.set('doctorUserId', body.userId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"dr.smith@hams.com\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{gateway}}/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as admin",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.token) pm.collectionVariables.set('jwtAdmin', body.token);",
+              "if (body.userId) pm.collectionVariables.set('adminUserId', body.userId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@hams.com\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{gateway}}/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Verify token (patient)",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/auth/me",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Admin: list users",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/auth/admin/users",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtAdmin}}" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile Management",
+      "description": "Specialisations are managed by admin. Patients and doctors create their own profiles after login.",
+      "item": [
+        {
+          "name": "Create specialisation (admin)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.id) pm.collectionVariables.set('specialisationId', body.id);",
+              "else if (body.specialisationId) pm.collectionVariables.set('specialisationId', body.specialisationId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Cardiology\",\n  \"description\": \"Heart and cardiovascular care\"\n}" },
+            "url": "{{gateway}}/api/specialisations",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtAdmin}}" }] }
+          }
+        },
+        {
+          "name": "List specialisations",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/specialisations",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Create patient profile",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.patientId) pm.collectionVariables.set('patientProfileId', body.patientId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": {{patientUserId}},\n  \"name\": \"Alice Smith\",\n  \"bloodGroup\": \"O+\",\n  \"age\": 30,\n  \"dateOfBirth\": \"1996-05-10\",\n  \"contactDetails\": \"9999999991\"\n}" },
+            "url": "{{gateway}}/api/patient-profiles",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Create doctor profile",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.doctorId) pm.collectionVariables.set('doctorProfileId', body.doctorId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": {{doctorUserId}},\n  \"specialisationId\": {{specialisationId}},\n  \"qualificationLevel\": \"MBBS, MD\",\n  \"name\": \"Dr. Smith\",\n  \"experience\": 10,\n  \"phoneNumber\": \"9999999992\",\n  \"email\": \"dr.smith@hams.com\",\n  \"isEmployed\": true\n}" },
+            "url": "{{gateway}}/api/doctor-profiles",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Get patient profile by user",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/patient-profiles/user/{{patientUserId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Get doctor profile by user",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/doctor-profiles/user/{{doctorUserId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "List patient profiles (admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/patient-profiles",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtAdmin}}" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor Schedule",
+      "description": "Doctors create consultation slots. Patients can query availability.",
+      "item": [
+        {
+          "name": "Create slot",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.slotId) pm.collectionVariables.set('slotId', body.slotId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": {{doctorProfileId}},\n  \"date\": \"2026-05-01\",\n  \"startTime\": \"10:00\"\n}" },
+            "url": "{{gateway}}/api/slots",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Create alternate slot for reschedule",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.slotId) pm.collectionVariables.set('slotIdAlternate', body.slotId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": {{doctorProfileId}},\n  \"date\": \"2026-05-02\",\n  \"startTime\": \"11:00\"\n}" },
+            "url": "{{gateway}}/api/slots",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Check slot availability",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/slots/{{slotId}}/availability",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "List available slots by doctor",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/slots/{{doctorProfileId}}?date=2026-05-01",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "List all available slots",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/slots/available",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Create slot with patient token (expected 403)",
+          "description": "Role enforcement check. Patients cannot create slots.",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": {{doctorProfileId}},\n  \"date\": \"2026-05-03\",\n  \"startTime\": \"09:00\"\n}" },
+            "url": "{{gateway}}/api/slots",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "description": "Patients book appointments against doctor slots. The Appointment service queries the Doctor Schedule service via Feign to verify slot availability before persisting.",
+      "item": [
+        {
+          "name": "Book appointment",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.appointmentId) pm.collectionVariables.set('appointmentId', body.appointmentId);",
+              "pm.test('Status 201 Created', function () { pm.response.to.have.status(201); });",
+              "pm.test('Confirmation contains doctor name', function () { pm.expect(body.message).to.include('Dr.'); });",
+              "pm.test('Confirmation contains appointment ID', function () { pm.expect(body.message).to.include(String(body.appointmentId)); });"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": {{patientProfileId}},\n  \"patientName\": \"Alice Smith\",\n  \"doctorId\": {{doctorProfileId}},\n  \"doctorName\": \"Dr. Smith\",\n  \"department\": \"Cardiology\",\n  \"appointmentDate\": \"2026-05-01\",\n  \"slotId\": {{slotId}},\n  \"slotTime\": \"10:00\"\n}" },
+            "url": "{{gateway}}/api/appointments/book",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Book already-taken slot (expected 409)",
+          "description": "Re-booking the same slot should return 'This slot is not available. Please book another slot.'",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 409 Conflict', function () { pm.response.to.have.status(409); });",
+              "pm.test('Body indicates slot unavailable', function () { pm.expect(pm.response.text()).to.match(/not available|book another/i); });"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": {{patientProfileId}},\n  \"patientName\": \"Alice Smith\",\n  \"doctorId\": {{doctorProfileId}},\n  \"doctorName\": \"Dr. Smith\",\n  \"department\": \"Cardiology\",\n  \"appointmentDate\": \"2026-05-01\",\n  \"slotId\": {{slotId}},\n  \"slotTime\": \"10:00\"\n}" },
+            "url": "{{gateway}}/api/appointments/book",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Book with non-existent slot (expected 409)",
+          "description": "When the slot ID is not recognised by Doctor Schedule, the Appointment service maps the Feign 404 to a user-friendly 409.",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": {{patientProfileId}},\n  \"patientName\": \"Alice Smith\",\n  \"doctorId\": {{doctorProfileId}},\n  \"doctorName\": \"Dr. Smith\",\n  \"department\": \"Cardiology\",\n  \"appointmentDate\": \"2026-05-01\",\n  \"slotId\": 999999,\n  \"slotTime\": \"10:00\"\n}" },
+            "url": "{{gateway}}/api/appointments/book",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Get appointment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/appointments/{{appointmentId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "List patient appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/appointments/patient/{{patientProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "List doctor appointments",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/appointments/doctor/{{doctorProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Reschedule appointment",
+          "request": {
+            "method": "PUT",
+            "url": "{{gateway}}/api/appointments/{{appointmentId}}/reschedule?newSlotId={{slotIdAlternate}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Cancel appointment",
+          "request": {
+            "method": "PUT",
+            "url": "{{gateway}}/api/appointments/{{appointmentId}}/cancel",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medical History",
+      "description": "Doctors record medical history tied to an appointment. Patients may read their own records. Admin can delete.",
+      "item": [
+        {
+          "name": "Create medical history",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "const data = body.data || body;",
+              "if (data.historyId) pm.collectionVariables.set('historyId', data.historyId);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": {{patientProfileId}},\n  \"doctorId\": {{doctorProfileId}},\n  \"appointmentId\": {{appointmentId}},\n  \"symptoms\": \"Chest pain\",\n  \"diagnosis\": \"Mild hypertension\",\n  \"notes\": \"Lifestyle changes advised\",\n  \"followUpDate\": \"2026-05-15\",\n  \"dateOfVisit\": \"2026-05-01\"\n}" },
+            "url": "{{gateway}}/api/medical-history",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Get history by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/medical-history/{{historyId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "List patient history",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/medical-history/patient/{{patientProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "List doctor history",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/medical-history/doctor/{{doctorProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Update medical history",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": {{patientProfileId}},\n  \"doctorId\": {{doctorProfileId}},\n  \"symptoms\": \"Resolved\",\n  \"diagnosis\": \"Controlled\",\n  \"notes\": \"Continue medication\",\n  \"dateOfVisit\": \"2026-05-01\"\n}" },
+            "url": "{{gateway}}/api/medical-history/{{historyId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        },
+        {
+          "name": "Delete medical history (admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{gateway}}/api/medical-history/{{historyId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtAdmin}}" }] }
+          }
+        },
+        {
+          "name": "Create history with patient token (expected 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": {{patientProfileId}},\n  \"doctorId\": {{doctorProfileId}},\n  \"symptoms\": \"test\",\n  \"diagnosis\": \"test\",\n  \"dateOfVisit\": \"2026-05-01\"\n}" },
+            "url": "{{gateway}}/api/medical-history",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "Notifications are generated by the Notification service when the Appointment service invokes it via Feign on booking, rescheduling, or cancellation.",
+      "item": [
+        {
+          "name": "List patient notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/notifications/patient/{{patientProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "Patient unread count",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/notifications/patient/unread/count/{{patientProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtPatient}}" }] }
+          }
+        },
+        {
+          "name": "List doctor notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{gateway}}/api/notifications/doctor/{{doctorProfileId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwtDoctor}}" }] }
+          }
+        }
+      ]
+    }
+  ]
+}

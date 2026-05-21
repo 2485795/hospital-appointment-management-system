@@ -1,0 +1,144 @@
+  <app-topbar portal="patient" title="My Profile"
+              [subtitle]="profile() ? 'Keep your details up to date' : 'Complete your profile to get started'" />
+
+  <section class="prof-page px-8 pb-12">
+
+    <div class="prof-layout">
+
+      <!-- ══ LEFT: Identity sidebar card ══ -->
+      <aside class="prof-aside">
+        <div class="prof-card">
+
+          <!-- Gradient banner -->
+          <div class="prof-banner">
+            <div class="prof-banner-circles"></div>
+          </div>
+
+          <!-- Avatar — rendered AFTER banner so it paints fully on top -->
+          <div class="prof-avatar-wrap">
+            <div class="prof-avatar">{{ initials() }}</div>
+          </div>
+
+          <!-- Card body -->
+          <div class="prof-card-body">
+
+            <!-- Name + email -->
+            <div class="prof-display-name">
+              {{ profile()?.name || 'Your Name' }}
+            </div>
+            <div class="prof-display-email">
+              {{ auth.email() || 'email@example.com' }}
+            </div>
+
+            <!-- Status chip -->
+            <div class="mt-3">
+              @if (profile()) {
+                <span class="status-chip status-active">● Active Patient</span>
+              } @else {
+                <span class="status-chip status-pending">○ Setup needed</span>
+              }
+            </div>
+
+            <!-- Quick stats row -->
+            <div class="prof-stats-row">
+              <div class="text-center">
+                <div class="prof-stat-val">{{ calculatedAge() ?? profile()?.age ?? '—' }}</div>
+                <div class="prof-stat-lbl">Age</div>
+              </div>
+              <div class="prof-stat-divider"></div>
+              <div class="text-center flex-1">
+                <div class="prof-stat-val text-sm">
+                  {{ profile()?.bloodGroup || form.controls.bloodGroup.value || '—' }}
+                </div>
+                <div class="prof-stat-lbl">Blood Group</div>
+              </div>
+            </div>
+
+            <!-- Patient ID pill -->
+            @if (profile()?.patientId) {
+              <div class="pat-id-tag">PAT-{{ profile()!.patientId }}</div>
+            }
+
+          </div>
+        </div>
+      </aside>
+
+      <!-- ══ RIGHT: Form ══ -->
+      <main>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="space-y-5">
+
+          <!-- ── Personal Details section ── -->
+          <div class="section-card" id="section-personal">
+            <div class="section-hdr">
+              <div class="section-icon section-icon-blue">
+                <app-icon name="user" [size]="18" />
+              </div>
+              <div>
+                <h3 class="section-title">Personal Details</h3>
+                <p class="section-sub">Name, date of birth &amp; contact</p>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="field-label">Full name *</label>
+                <input class="field-input" formControlName="name" placeholder="e.g. Priya Sharma" />
+                @if (err('name', 'required'))  { <p class="field-error">Name is required.</p> }
+                @if (err('name', 'minlength')) { <p class="field-error">At least 2 characters.</p> }
+              </div>
+
+              <div>
+                <label class="field-label">Date of birth *</label>
+                <input class="field-input" type="date" formControlName="dateOfBirth" [max]="todayIso" />
+                @if (err('dateOfBirth', 'required')) { <p class="field-error">Date of birth is required.</p> }
+              </div>
+
+              <div>
+                <label class="field-label">Age</label>
+                <div class="relative">
+                  <input class="field-input field-readonly" type="number"
+                         formControlName="age" readonly tabindex="-1" />
+                  @if (calculatedAge() !== null) {
+                    <span class="age-auto-badge">Auto</span>
+                  }
+                </div>
+                @if (!form.controls.dateOfBirth.value) {
+                  <p class="text-xs text-ink-400 mt-1">Calculated from date of birth.</p>
+                }
+              </div>
+
+              <div>
+                <label class="field-label">Blood group</label>
+                <select class="field-input" formControlName="bloodGroup">
+                  <option value="">— Not specified —</option>
+                  @for (b of bloodGroups; track b) { <option [value]="b">{{ b }}</option> }
+                </select>
+              </div>
+
+              <div>
+                <label class="field-label">Phone (10 digits) *</label>
+                <input class="field-input" formControlName="contactDetails"
+                       placeholder="9876543210" maxlength="10" />
+                @if (err('contactDetails', 'required')) { <p class="field-error">Phone is required.</p> }
+                @if (err('contactDetails', 'pattern'))  { <p class="field-error">Exactly 10 digits, no spaces.</p> }
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Toast messages ── -->
+          @if (msg())   { <div class="msg-success">✓ {{ msg() }}</div> }
+          @if (error()) { <div class="msg-error">⚠ {{ error() }}</div> }
+
+          <!-- ── Submit ── -->
+          <div class="flex justify-end">
+            <button type="submit" class="save-btn" [disabled]="saving()">
+              <app-icon name="check" [size]="17" />
+              {{ saving() ? 'Saving…' : (profile() ? 'Update profile' : 'Save profile') }}
+            </button>
+          </div>
+
+        </form>
+      </main>
+
+    </div>
+  </section>

@@ -1,0 +1,16 @@
+/* ── Admin appointments ───────────────────────────────── */
+
+.appt-row {
+  transition: background-color 0.15s;
+}
+.appt-row:hover {
+  background-color: rgb(245 243 255);
+}
+
+.row-actions {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.appt-row:hover .row-actions {
+  opacity: 1;
+}

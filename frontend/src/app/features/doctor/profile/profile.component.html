@@ -1,0 +1,187 @@
+  <app-topbar portal="doctor" title="My Profile"
+              [subtitle]="profile() ? 'Update your clinical details' : 'Complete your profile to start receiving bookings'" />
+
+  <section class="prof-page px-8 pb-12">
+
+    <!-- Setup alert -->
+    @if (!profile()) {
+      <div class="setup-alert">
+        <app-icon name="alert" cls="shrink-0 mt-0.5" />
+        <div>
+          <div class="font-semibold">Your profile isn't set up yet</div>
+          <div class="text-sm mt-0.5">
+            Fill in the form below and click <strong>Save profile</strong>. Once saved you'll
+            appear in the doctor directory and can add consultation slots.
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="prof-layout">
+
+      <!-- ══ LEFT: Identity sidebar card ══ -->
+      <aside class="prof-aside">
+        <div class="prof-card">
+
+          <!-- Gradient banner -->
+          <div class="prof-banner">
+            <div class="prof-banner-circles"></div>
+          </div>
+
+          <!-- Avatar — rendered AFTER banner so it paints fully on top -->
+          <div class="prof-avatar-wrap">
+            <div class="prof-avatar">{{ initials }}</div>
+          </div>
+
+          <!-- Card body -->
+          <div class="prof-card-body">
+
+            <!-- Name + email -->
+            <div class="prof-display-name">
+              {{ form.get('name')?.value || 'Your Name' }}
+            </div>
+            <div class="prof-display-email">
+              {{ form.get('email')?.value || 'email@example.com' }}
+            </div>
+
+            <!-- Employment status chip -->
+            <div class="mt-3">
+              <span class="status-chip"
+                    [ngClass]="form.get('isEmployed')?.value ? 'status-active' : 'status-inactive'">
+                {{ form.get('isEmployed')?.value ? '● Accepting patients' : '○ Off-duty' }}
+              </span>
+            </div>
+
+            <!-- Quick stats -->
+            <div class="prof-stats-row">
+              <div class="text-center">
+                <div class="prof-stat-val">{{ form.get('experience')?.value ?? 0 }}</div>
+                <div class="prof-stat-lbl">Yrs exp.</div>
+              </div>
+              <div class="prof-stat-divider"></div>
+              <div class="text-center min-w-0 flex-1">
+                <div class="prof-stat-val text-sm truncate">{{ specLabel }}</div>
+                <div class="prof-stat-lbl">Specialty</div>
+              </div>
+            </div>
+
+            <!-- Qualification pill -->
+            @if (form.get('qualificationLevel')?.value) {
+              <div class="qual-tag">{{ form.get('qualificationLevel')?.value }}</div>
+            }
+
+          </div>
+        </div>
+      </aside>
+
+      <!-- ══ RIGHT: Form ══ -->
+      <main class="prof-main">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="space-y-5">
+
+          <!-- ── Identity section ── -->
+          <div class="section-card" id="section-identity">
+            <div class="section-hdr">
+              <div class="section-icon section-icon-blue">
+                <app-icon name="user" [size]="18" />
+              </div>
+              <div>
+                <h3 class="section-title">Identity</h3>
+                <p class="section-sub">Personal &amp; contact information</p>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="field-label">Full name *</label>
+                <div class="field-wrap">
+                  <input class="field-input" formControlName="name"
+                         placeholder="e.g. Dr. Suresh Babu" />
+                </div>
+                @if (err('name', 'required'))  { <p class="field-error">Name is required.</p> }
+                @if (err('name', 'minlength')) { <p class="field-error">At least 2 characters.</p> }
+              </div>
+              <div>
+                <label class="field-label">Email *</label>
+                <input class="field-input" type="email" formControlName="email" />
+                @if (err('email', 'email')) { <p class="field-error">Enter a valid email.</p> }
+              </div>
+              <div>
+                <label class="field-label">Phone (10 digits) *</label>
+                <input class="field-input" formControlName="phoneNumber"
+                       maxlength="10" placeholder="9876543210" />
+                @if (err('phoneNumber', 'required')) { <p class="field-error">Phone is required.</p> }
+                @if (err('phoneNumber', 'pattern'))  { <p class="field-error">Exactly 10 digits, no spaces.</p> }
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Clinical section ── -->
+          <div class="section-card" id="section-clinical">
+            <div class="section-hdr">
+              <div class="section-icon section-icon-green">
+                <app-icon name="stethoscope" [size]="18" />
+              </div>
+              <div>
+                <h3 class="section-title">Clinical Details</h3>
+                <p class="section-sub">Qualifications &amp; availability</p>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Specialisation *</label>
+                <select class="field-input" formControlName="specialisationId">
+                  <option [ngValue]="null">— Select specialisation —</option>
+                  @for (s of specs(); track s.specialisationId) {
+                    <option [ngValue]="s.specialisationId">{{ s.name }}</option>
+                  }
+                </select>
+                @if (err('specialisationId', 'required')) {
+                  <p class="field-error">Specialisation is required.</p>
+                }
+                @if (!specs().length) {
+                  <p class="text-xs text-amber-600 mt-1">No specialisations available. Ask an admin to add one.</p>
+                }
+              </div>
+              <div>
+                <label class="field-label">Qualification *</label>
+                <input class="field-input" formControlName="qualificationLevel"
+                       placeholder="e.g. MBBS, MD, MS…" />
+                @if (err('qualificationLevel', 'required')) {
+                  <p class="field-error">Qualification is required.</p>
+                }
+              </div>
+              <div>
+                <label class="field-label">Experience (years) *</label>
+                <input class="field-input" type="number" min="0" max="60"
+                       formControlName="experience" />
+                @if (err('experience', 'required')) { <p class="field-error">Experience is required.</p> }
+                @if (err('experience', 'min'))      { <p class="field-error">Cannot be negative.</p> }
+              </div>
+              <div>
+                <label class="field-label">Currently employed</label>
+                <select class="field-input" formControlName="isEmployed">
+                  <option [ngValue]="true">✓ Yes — accepting patients</option>
+                  <option [ngValue]="false">✗ No — off-duty</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Toast messages ── -->
+          @if (msg())   { <div class="msg-success">✓ {{ msg() }}</div> }
+          @if (error()) { <div class="msg-error">⚠ {{ error() }}</div> }
+
+          <!-- ── Submit ── -->
+          <div class="flex justify-end">
+            <button type="submit" class="save-btn" [disabled]="saving()">
+              <app-icon name="check" [size]="17" />
+              {{ saving() ? 'Saving…' : (profile() ? 'Update profile' : 'Save profile') }}
+            </button>
+          </div>
+
+        </form>
+      </main>
+
+    </div>
+  </section>

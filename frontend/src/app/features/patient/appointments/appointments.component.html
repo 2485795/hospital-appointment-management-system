@@ -1,0 +1,109 @@
+  <app-topbar portal="patient" title="My Appointments" subtitle="Manage your visits with our doctors" />
+
+  @if (profileIncomplete()) {
+    <div class="mx-8 mt-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <app-icon name="alert" cls="shrink-0 text-amber-600" />
+        <div>
+          <div class="font-semibold text-sm">Complete your profile</div>
+          <div class="text-xs text-amber-700 mt-0.5">Add your name, date of birth and contact details so doctors can identify you.</div>
+        </div>
+      </div>
+      <a routerLink="/patient/profile" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition">
+        Complete now
+      </a>
+    </div>
+  }
+
+  <section class="px-8 pb-10 space-y-5 mt-4">
+
+    <!-- ── Tabs + Book button ── -->
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div class="tabs-bar flex p-1 bg-ink-100 rounded-2xl gap-0.5">
+        @for (t of tabs; track t) {
+          <button (click)="tab.set(t)"
+            class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold capitalize"
+            [ngClass]="tab() === t ? 'tab-active' : 'tab-inactive'">
+            {{ t }}
+            @if (tab() === t) {
+              <span class="tab-count ml-1">({{ visible().length }})</span>
+            }
+          </button>
+        }
+      </div>
+      <a routerLink="/patient/book" class="book-btn">
+        <app-icon name="plus" [size]="15" /> Book new
+      </a>
+    </div>
+
+    <!-- ── Loading ── -->
+    @if (loading()) {
+      <div class="card p-10 text-center text-ink-500">Loading appointments…</div>
+
+    <!-- ── Empty state ── -->
+    } @else if (visible().length === 0) {
+      <div class="empty-state card p-14 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-50 text-brand-400 grid place-content-center mb-4">
+          <app-icon name="calendar" [size]="30" />
+        </div>
+        <div class="font-bold text-ink-700 text-lg">No {{ tab() }} appointments</div>
+        <div class="text-sm text-ink-400 mt-1 mb-5">Nothing to show here yet.</div>
+        <a routerLink="/patient/book"
+           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition shadow-sm">
+          <app-icon name="plus" [size]="14" /> Book an appointment
+        </a>
+      </div>
+
+    <!-- ── Appointment cards ── -->
+    } @else {
+      <div class="appt-list space-y-3">
+        @for (a of visible(); track a.appointmentId) {
+          <div class="appt-item card flex items-center gap-4 px-5 py-4">
+
+            <!-- Date badge -->
+            <div class="appt-date shrink-0 text-center w-14 rounded-xl py-2 px-1">
+              <div class="appt-day">{{ a.appointmentDate | date:'d' }}</div>
+              <div class="appt-month">{{ a.appointmentDate | date:'MMM' }}</div>
+              <div class="appt-year">{{ a.appointmentDate | date:'y' }}</div>
+            </div>
+
+            <!-- Vertical divider -->
+            <div class="appt-divider"></div>
+
+            <!-- Doctor avatar + info -->
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="appt-doc-avatar shrink-0">{{ doctorInitials(a.doctorName) }}</div>
+              <div class="min-w-0">
+                <div class="appt-doc-name">Dr. {{ a.doctorName }}</div>
+                <div class="appt-meta">
+                  <span class="appt-dept">{{ a.department }}</span>
+                  <span class="appt-sep">·</span>
+                  <span class="appt-time">{{ to12h(a.slotTime) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Status chip -->
+            <div class="shrink-0">
+              <span class="appt-chip"
+                    [ngClass]="a.status === 'SCHEDULED' ? 'chip-scheduled' :
+                               a.status === 'CANCELLED'  ? 'chip-cancelled'  : 'chip-completed'">
+                {{ a.status | titlecase }}
+              </span>
+            </div>
+
+            <!-- Action -->
+            <div class="shrink-0 w-20 text-right">
+              @if (canCancel(a)) {
+                <button class="cancel-btn" (click)="cancel(a)">Cancel</button>
+              } @else {
+                <span class="text-xs text-ink-300">—</span>
+              }
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+
+  </section>

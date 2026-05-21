@@ -1,0 +1,143 @@
+  <app-topbar portal="patient" title="Medical History" subtitle="Diagnoses, prescriptions and uploaded reports" />
+
+  <section class="hist-page px-8 pb-10">
+
+    @if (loading()) {
+      <div class="card p-10 text-center text-ink-500">Loading records…</div>
+
+    } @else if (records().length === 0) {
+      <div class="empty-hist card p-14 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-500 grid place-content-center mb-4">
+          <app-icon name="notes" [size]="28" />
+        </div>
+        <div class="font-bold text-ink-700 text-lg">No records yet</div>
+        <p class="text-sm text-ink-400 mt-1">Your doctor will add clinical notes after each visit.</p>
+      </div>
+
+    } @else {
+
+      <!-- Count -->
+      <div class="hist-count mb-5">
+        <span class="hist-count-badge">{{ records().length }}</span>
+        record{{ records().length === 1 ? '' : 's' }} found
+      </div>
+
+      <!-- ── Small square card grid ── -->
+      <div class="hist-grid">
+        @for (h of records(); track h.historyId) {
+          <div class="hist-mini-card" (click)="openRecord(h)">
+
+            <!-- Top: date -->
+            <div class="hmc-date">
+              <span class="hmc-day">{{ h.dateOfVisit | date:'d' }}</span>
+              <span class="hmc-mon">{{ h.dateOfVisit | date:'MMM y' }}</span>
+            </div>
+
+            <!-- Middle: diagnosis -->
+            <div class="hmc-diag">{{ h.diagnosis || 'General Visit' }}</div>
+
+            <!-- Bottom row: doctor + view hint -->
+            <div class="hmc-footer">
+              <span class="hmc-doc">
+                <app-icon name="stethoscope" [size]="11" />
+                Dr. {{ doctorName(h.doctorId) }}
+              </span>
+              <span class="hmc-view-hint">
+                View <app-icon name="arrow-right" [size]="11" />
+              </span>
+            </div>
+
+            <!-- Attachment badge -->
+            @if (h.documents?.length) {
+              <span class="hmc-attach-badge">
+                <app-icon name="download" [size]="9" /> {{ h.documents!.length }}
+              </span>
+            }
+
+          </div>
+        }
+      </div>
+    }
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       Detail modal
+       ══════════════════════════════════════════════════════════ -->
+  @if (selectedRecord(); as rec) {
+    <div class="hist-overlay" (click)="closeRecord()">
+      <div class="hist-modal" (click)="$event.stopPropagation()">
+
+        <!-- Gradient header -->
+        <div class="hm-header">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <div class="hm-date">{{ rec.dateOfVisit | date:'EEEE, d MMMM y' }}</div>
+              <div class="hm-diagnosis">{{ rec.diagnosis || 'General Visit' }}</div>
+              <div class="hm-doctor">
+                <app-icon name="stethoscope" [size]="13" />
+                Dr. {{ doctorName(rec.doctorId) }}
+              </div>
+            </div>
+            <button class="hm-close" (click)="closeRecord()">✕</button>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="hm-body">
+
+          <!-- Three clinical boxes -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+            <div class="hm-box hm-box-symptom">
+              <div class="hm-box-label">🩺 Symptoms</div>
+              <div class="hm-box-value">{{ rec.symptoms || '—' }}</div>
+            </div>
+
+            <div class="hm-box hm-box-diagnosis">
+              <div class="hm-box-label">🔬 Diagnosis</div>
+              <div class="hm-box-value">{{ rec.diagnosis || '—' }}</div>
+            </div>
+
+            <div class="hm-box hm-box-notes">
+              <div class="hm-box-label">📋 Notes &amp; Prescription</div>
+              <div class="hm-box-value whitespace-pre-line">{{ rec.notes || '—' }}</div>
+            </div>
+
+          </div>
+
+          <!-- Attachments -->
+          @if (rec.documents?.length) {
+            <div class="hm-attachments">
+              <div class="hm-attach-title">
+                <app-icon name="download" [size]="12" />
+                Attachments · {{ rec.documents!.length }}
+              </div>
+              <div class="grid sm:grid-cols-2 gap-2 mt-2">
+                @for (d of rec.documents; track d.documentId) {
+                  <button type="button" (click)="downloadDoc(d)" class="hm-attach-btn">
+                    <div class="hm-attach-icon">
+                      <app-icon name="download" [size]="14" />
+                    </div>
+                    <div class="min-w-0 text-left">
+                      <div class="hm-attach-name">{{ d.scanType }}</div>
+                      <div class="hm-attach-type">{{ d.fileType || 'Document' }}</div>
+                    </div>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+        </div>
+
+        <!-- Footer -->
+        <div class="hm-footer-bar">
+          <button class="hm-back-btn" (click)="closeRecord()">
+            ← Back to records
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }

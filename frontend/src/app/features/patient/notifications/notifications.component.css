@@ -1,0 +1,18 @@
+/* ── Patient notifications ────────────────────────────── */
+
+/* Unread item left border */
+.notif-unread {
+  border-left: 3px solid rgb(12 95 163);
+  transition: background-color 0.15s;
+}
+.notif-unread:hover {
+  background-color: rgb(241 247 254);
+}
+
+/* Read item */
+.notif-read {
+  transition: background-color 0.15s;
+}
+.notif-read:hover {
+  background-color: rgb(246 248 251);
+}

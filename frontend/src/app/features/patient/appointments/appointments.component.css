@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Patient — My Appointments
+   Theme: Ocean Blue  (#1d4ed8 · #3b82f6)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:host { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ── Tab bar ── */
+.tabs-bar { animation: fadeUp 0.36s ease both; }
+.tab-btn  { transition: color 0.15s, background-color 0.15s; }
+.tab-active {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 1px 4px rgba(0,0,0,.10);
+}
+.tab-inactive { color: #6b7280; }
+.tab-count    { color: #9ca3af; }
+
+/* ── Book new button ── */
+.book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(29, 78, 216, .20);
+  transition: box-shadow 0.18s ease, opacity 0.18s;
+}
+.book-btn:hover {
+  box-shadow: 0 4px 18px rgba(29, 78, 216, .34);
+  opacity: 0.92;
+}
+
+/* ── Appointment list ── */
+.appt-list { animation: fadeUp 0.40s ease both; }
+
+.appt-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  animation: fadeUp 0.38s ease both;
+  transition: box-shadow 0.20s ease, border-color 0.18s ease;
+}
+.appt-item:nth-child(1) { animation-delay: 0.04s; }
+.appt-item:nth-child(2) { animation-delay: 0.08s; }
+.appt-item:nth-child(3) { animation-delay: 0.12s; }
+.appt-item:nth-child(4) { animation-delay: 0.16s; }
+.appt-item:nth-child(5) { animation-delay: 0.20s; }
+.appt-item:nth-child(6) { animation-delay: 0.24s; }
+
+/* Left accent stripe — visible on hover */
+.appt-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, #60a5fa, #1d4ed8);
+  border-radius: 3px 0 0 3px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.appt-item:hover {
+  box-shadow: 0 4px 18px rgba(29, 78, 216, .12);
+  border-color: rgba(59, 130, 246, .28);
+}
+.appt-item:hover::before { opacity: 1; }
+
+/* Date badge */
+.appt-date { background: #eff6ff; transition: background-color 0.15s; }
+.appt-item:hover .appt-date { background: #dbeafe; }
+.appt-day   { font-size: 1.5rem; font-weight: 800; color: #1d4ed8; line-height: 1; }
+.appt-month { font-size: 11px; font-weight: 700; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.appt-year  { font-size: 10px; color: #93c5fd; margin-top: 1px; }
+
+/* Divider */
+.appt-divider {
+  width: 1px; height: 48px;
+  background: #e5e7eb; flex-shrink: 0;
+  transition: background-color 0.15s;
+}
+.appt-item:hover .appt-divider { background: #bfdbfe; }
+
+/* Doctor avatar */
+.appt-doc-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+}
+
+.appt-doc-name {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: #111827;
+  transition: color 0.18s;
+}
+.appt-item:hover .appt-doc-name { color: #1d4ed8; }
+
+.appt-meta  { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.8125rem; }
+.appt-dept  { color: #6b7280; }
+.appt-sep   { color: #d1d5db; }
+.appt-time  { color: #3b82f6; font-weight: 600; }
+
+/* Status chips */
+.appt-chip {
+  display: inline-block;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 9999px;
+  letter-spacing: 0.03em;
+}
+.chip-scheduled { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+.chip-completed { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.chip-cancelled { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+
+/* Cancel button */
+.cancel-btn {
+  font-size: 12px; font-weight: 600;
+  color: #dc2626; background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px; padding: 5px 12px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.cancel-btn:hover { background: #fee2e2; border-color: #f87171; }
+
+/* Empty state */
+.empty-state { animation: fadeUp 0.40s ease both; }

@@ -1,0 +1,90 @@
+  <app-topbar portal="patient" title="Notifications" subtitle="Appointment alerts and reminders" />
+
+  <section class="px-8 pb-10 space-y-4">
+
+    <!-- Tab bar + Mark all -->
+    <div class="flex items-center justify-between">
+      <div class="flex p-1 bg-ink-100 rounded-2xl">
+        <button (click)="tab.set('unread')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+                [ngClass]="tab() === 'unread' ? 'bg-white shadow-sm text-brand-700' : 'text-ink-500'">
+          Unread
+          @if (unreadCount()) {
+            <span class="text-[11px] font-bold bg-rose-500 text-white px-1.5 py-0.5 rounded-full leading-none">
+              {{ unreadCount() }}
+            </span>
+          }
+        </button>
+        <button (click)="tab.set('read')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold transition"
+                [ngClass]="tab() === 'read' ? 'bg-white shadow-sm text-brand-700' : 'text-ink-500'">
+          Read ({{ read().length }})
+        </button>
+      </div>
+
+      @if (tab() === 'unread') {
+        <button class="btn-ghost" (click)="markAll()" [disabled]="!unreadCount()">
+          <app-icon name="check" /> Mark all as read
+        </button>
+      }
+    </div>
+
+    <!-- Unread tab -->
+    @if (tab() === 'unread') {
+      @if (!unread().length) {
+        <div class="card p-12 text-center space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 grid place-content-center">
+            <app-icon name="check" [size]="22" />
+          </div>
+          <div class="font-semibold">All caught up!</div>
+          <p class="text-sm text-ink-500">No unread notifications.</p>
+        </div>
+      } @else {
+        <div class="space-y-3">
+          @for (n of unread(); track n.notificationId) {
+            <div class="card p-5 flex items-start gap-4 bg-brand-50/30">
+              <div class="w-10 h-10 rounded-xl grid place-content-center shrink-0" [ngClass]="iconBg(n)">
+                <app-icon [name]="iconName(n)" [size]="18" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-semibold">{{ titleFor(n) }}</div>
+                <div class="text-sm text-ink-500">{{ n.message }}</div>
+                <div class="text-xs text-ink-500/70 mt-1">{{ n.timestamp | date:'medium' }}</div>
+              </div>
+              <button class="btn-ghost text-xs shrink-0" (click)="markRead(n)">Mark read</button>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- Read tab -->
+    @if (tab() === 'read') {
+      @if (!read().length) {
+        <div class="card p-12 text-center space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-ink-100 text-ink-500 grid place-content-center">
+            <app-icon name="bell" [size]="22" />
+          </div>
+          <div class="font-semibold">No read notifications</div>
+          <p class="text-sm text-ink-500">Notifications you've read will appear here.</p>
+        </div>
+      } @else {
+        <div class="space-y-3">
+          @for (n of read(); track n.notificationId) {
+            <div class="card p-5 flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl grid place-content-center opacity-50 shrink-0" [ngClass]="iconBg(n)">
+                <app-icon [name]="iconName(n)" [size]="18" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-semibold text-ink-700">{{ titleFor(n) }}</div>
+                <div class="text-sm text-ink-500">{{ n.message }}</div>
+                <div class="text-xs text-ink-500/70 mt-1">{{ n.timestamp | date:'medium' }}</div>
+              </div>
+              <span class="chip-neutral text-[11px] shrink-0">Read</span>
+            </div>
+          }
+        </div>
+      }
+    }
+
+  </section>

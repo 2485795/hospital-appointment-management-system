@@ -1,0 +1,23 @@
+/* ── Book appointment ─────────────────────────────────── */
+
+/* Doctor card selection highlight */
+.doctor-card {
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+.doctor-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(10, 79, 135, 0.08);
+}
+.doctor-card.selected {
+  border-color: rgb(12 95 163);
+  box-shadow: 0 0 0 3px rgb(12 95 163 / 0.15);
+}
+
+/* Time slot button */
+.time-slot {
+  transition: background-color 0.12s, color 0.12s, transform 0.12s;
+}
+.time-slot.selected {
+  transform: scale(1.04);
+}

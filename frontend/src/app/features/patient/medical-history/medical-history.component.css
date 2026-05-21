@@ -1,0 +1,211 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Patient — Medical History  · Square mini-cards + modal
+   Theme: Ocean Blue  (#1d4ed8 · #3b82f6)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:host { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(16px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.hist-page { animation: fadeUp 0.38s ease both; }
+
+/* ── Count bar ── */
+.hist-count {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hist-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ── Square mini-card grid ── */
+.hist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+.hist-mini-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1.5px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  animation: fadeUp 0.40s ease both;
+  transition: box-shadow 0.20s ease, border-color 0.18s ease;
+}
+
+/* Stagger entrance */
+.hist-mini-card:nth-child(1)  { animation-delay: 0.04s; }
+.hist-mini-card:nth-child(2)  { animation-delay: 0.08s; }
+.hist-mini-card:nth-child(3)  { animation-delay: 0.12s; }
+.hist-mini-card:nth-child(4)  { animation-delay: 0.16s; }
+.hist-mini-card:nth-child(5)  { animation-delay: 0.20s; }
+.hist-mini-card:nth-child(6)  { animation-delay: 0.24s; }
+.hist-mini-card:nth-child(7)  { animation-delay: 0.28s; }
+.hist-mini-card:nth-child(8)  { animation-delay: 0.32s; }
+
+/* Hover — shadow + border only */
+.hist-mini-card:hover {
+  box-shadow: 0 6px 20px rgba(29, 78, 216, 0.14);
+  border-color: rgba(59, 130, 246, 0.40);
+}
+
+/* ── Date block ── */
+.hmc-date { display: flex; flex-direction: column; }
+.hmc-day  { font-size: 2rem; font-weight: 900; color: #1d4ed8; line-height: 1; }
+.hmc-mon  { font-size: 11px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+/* ── Diagnosis title ── */
+.hmc-diag {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  line-height: 1.35;
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  transition: color 0.18s;
+}
+.hist-mini-card:hover .hmc-diag { color: #1d4ed8; }
+
+/* ── Footer row ── */
+.hmc-footer { display: flex; align-items: center; justify-content: space-between; }
+.hmc-doc {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; color: #6b7280;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;
+  transition: color 0.18s;
+}
+.hist-mini-card:hover .hmc-doc { color: #2563eb; }
+
+.hmc-view-hint {
+  display: flex; align-items: center; gap: 2px;
+  font-size: 10px; font-weight: 700; color: #93c5fd;
+  opacity: 0; transition: opacity 0.18s ease;
+}
+.hist-mini-card:hover .hmc-view-hint { opacity: 1; color: #3b82f6; }
+
+/* ── Attachment badge ── */
+.hmc-attach-badge {
+  position: absolute; top: 10px; right: 10px;
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 700;
+  background: #dbeafe; color: #2563eb; border: 1px solid #bfdbfe;
+  border-radius: 9999px; padding: 2px 7px;
+}
+
+/* ══ Modal overlay + card ══════════════════════════════════════════════ */
+.hist-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.52);
+  animation: overlayIn 0.22s ease both;
+}
+
+.hist-modal {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  width: 100%; max-width: 580px; max-height: 90vh;
+  overflow-y: auto; overflow-x: hidden;
+  animation: modalIn 0.28s ease both;
+}
+
+/* ── Modal header ── */
+.hm-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #3b82f6 100%);
+  padding: 24px 24px 20px;
+}
+.hm-date     { font-size: 0.8125rem; color: rgba(255,255,255,.65); font-weight: 500; margin-bottom: 6px; }
+.hm-diagnosis { font-size: 1.3rem; font-weight: 800; color: #ffffff; line-height: 1.2; }
+.hm-doctor   { display: flex; align-items: center; gap: 5px; font-size: 0.8125rem; font-weight: 600; color: rgba(255,255,255,.80); margin-top: 8px; }
+.hm-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,.15); color: #ffffff; border: none; cursor: pointer;
+  font-size: 13px; display: grid; place-content: center; flex-shrink: 0;
+  transition: background 0.18s;
+}
+.hm-close:hover { background: rgba(255,255,255,.28); }
+
+/* ── Modal body ── */
+.hm-body { padding: 20px 24px; }
+.hm-box { border-radius: 14px; padding: 14px 16px; }
+.hm-box-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.hm-box-value { font-size: 0.875rem; font-weight: 500; line-height: 1.55; }
+
+.hm-box-symptom   { background: #fff1f2; border: 1px solid #fecdd3; }
+.hm-box-symptom .hm-box-label  { color: #be123c; }
+.hm-box-symptom .hm-box-value  { color: #9f1239; }
+
+.hm-box-diagnosis { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.hm-box-diagnosis .hm-box-label { color: #166534; }
+.hm-box-diagnosis .hm-box-value { color: #14532d; }
+
+.hm-box-notes     { background: #eef2ff; border: 1px solid #c7d2fe; }
+.hm-box-notes .hm-box-label    { color: #3730a3; }
+.hm-box-notes .hm-box-value    { color: #312e81; }
+
+/* Attachments */
+.hm-attachments { margin-top: 16px; padding-top: 16px; border-top: 1px solid #f3f4f6; }
+.hm-attach-title { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; }
+.hm-attach-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid #e5e7eb; background: #fafafa;
+  width: 100%; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.hm-attach-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+.hm-attach-icon { width: 36px; height: 36px; border-radius: 10px; background: #dbeafe; color: #2563eb; display: grid; place-content: center; flex-shrink: 0; }
+.hm-attach-name { font-size: 0.875rem; font-weight: 600; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.15s; }
+.hm-attach-btn:hover .hm-attach-name { color: #1d4ed8; }
+.hm-attach-type { font-size: 11px; color: #9ca3af; margin-top: 1px; }
+
+/* ── Modal footer ── */
+.hm-footer-bar { padding: 14px 24px 20px; border-top: 1px solid #f3f4f6; background: #fafafa; }
+.hm-back-btn {
+  width: 100%; padding: 11px; border-radius: 12px;
+  background: #ffffff; border: 1.5px solid #e5e7eb;
+  color: #374151; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.hm-back-btn:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+
+/* Empty state */
+.empty-hist { animation: fadeUp 0.40s ease both; }

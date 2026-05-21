@@ -1,0 +1,34 @@
+# Secrets — NEVER commit
+.env
+.env.*
+!.env.example
+**/application-secrets.properties
+**/application-local.properties
+**/secrets/
+
+# Build output
+target/
+build/
+*.jar
+*.war
+*.class
+
+# Logs
+logs/
+*.log
+
+# Uploads
+uploads/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# OS
+.DS_Store
+Thumbs.db

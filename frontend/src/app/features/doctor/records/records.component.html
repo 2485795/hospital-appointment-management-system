@@ -1,0 +1,312 @@
+<app-topbar portal="doctor" title="Medical Records" subtitle="Add and review patient consultation notes" />
+
+<section class="px-8 pb-10 grid xl:grid-cols-5 gap-6">
+
+  <!-- ── Create form ── -->
+  <div class="xl:col-span-3">
+    <form [formGroup]="form" (ngSubmit)="save()"
+          class="rounded-2xl overflow-hidden border border-ink-100 shadow-sm" novalidate>
+
+      <!-- Header -->
+      <div class="bg-doctor-600 px-6 py-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 grid place-content-center text-white shrink-0">
+          <app-icon name="notes" [size]="22" />
+        </div>
+        <div class="text-white">
+          <h3 class="font-bold text-lg">New Consultation Record</h3>
+          <p class="text-white/75 text-sm">Document symptoms, diagnosis, prescription and scans.</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 space-y-5">
+
+        <!-- Patient picker -->
+        <div class="rounded-xl border border-ink-100 bg-doctor-50/40 p-4 space-y-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-doctor-600 flex items-center gap-1.5">
+            <app-icon name="user" [size]="13" /> Select Patient *
+          </label>
+
+          @if (selectedPatient(); as sp) {
+            <div class="flex items-center justify-between gap-3 rounded-lg border border-doctor-200 bg-white px-3 py-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg shrink-0 grid place-content-center font-bold text-sm text-white"
+                     style="background:#0e8f6e">
+                  {{ sp.patientName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-ink-900 truncate">{{ sp.patientName }}</div>
+                  <div class="text-[11px] text-ink-400">Patient ID #{{ sp.patientId }} &nbsp;·&nbsp; Last appt: {{ fmtDate(sp.lastAppt) }}</div>
+                </div>
+              </div>
+              <button type="button" (click)="clearPatient()"
+                      class="shrink-0 text-ink-400 hover:text-rose-500 transition text-lg leading-none">&times;</button>
+            </div>
+
+          } @else {
+            <div class="relative">
+              <div class="relative">
+                <app-icon name="user" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none" />
+                <input class="input pl-9 bg-white"
+                       placeholder="Search by name or patient ID…"
+                       [value]="patientSearch()"
+                       (input)="patientSearch.set($any($event.target).value)"
+                       (focus)="patientDropOpen.set(true)"
+                       (blur)="$event.relatedTarget || patientDropOpen.set(false)"
+                       autocomplete="off" />
+              </div>
+
+              @if (patientDropOpen() && filteredPatients().length) {
+                <div class="absolute z-20 left-0 right-0 mt-1 rounded-xl border border-ink-100 bg-white shadow-lg overflow-hidden"
+                     style="max-height:220px; overflow-y:auto">
+                  @for (p of filteredPatients(); track p.patientId) {
+                    <button type="button"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-doctor-50 transition text-left"
+                            (mousedown)="pickPatient(p)">
+                      <div class="w-8 h-8 rounded-lg shrink-0 grid place-content-center font-bold text-sm text-white"
+                           style="background:#0e8f6e">
+                        {{ p.patientName.charAt(0).toUpperCase() }}
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm text-ink-900">{{ p.patientName }}</div>
+                        <div class="text-[11px] text-ink-400">Patient ID #{{ p.patientId }} &nbsp;·&nbsp; Last appt: {{ fmtDate(p.lastAppt) }}</div>
+                      </div>
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (patientDropOpen() && filteredPatients().length === 0) {
+                <div class="absolute z-20 left-0 right-0 mt-1 rounded-xl border border-ink-100 bg-white shadow-lg px-4 py-3 text-sm text-ink-500">
+                  No patients match "{{ patientSearch() }}"
+                </div>
+              }
+            </div>
+
+            @if (uniquePatients().length === 0) {
+              <p class="text-xs text-amber-600 flex items-center gap-1 mt-1">
+                <app-icon name="alert" [size]="12" /> No patients found. Make sure you have accepted appointments.
+              </p>
+            }
+          }
+        </div>
+
+        <!-- Dates row -->
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="label flex items-center gap-1.5">
+              <app-icon name="calendar" [size]="13" class="text-ink-400" /> Date of visit *
+            </label>
+            <input class="input" type="date" formControlName="dateOfVisit" />
+          </div>
+          <div>
+            <label class="label flex items-center gap-1.5">
+              <app-icon name="clock" [size]="13" class="text-ink-400" /> Follow-up date
+            </label>
+            <input class="input" type="date" formControlName="followUpDate" />
+          </div>
+        </div>
+
+        <!-- Clinical fields -->
+        <div>
+          <label class="label">Presenting symptoms</label>
+          <input class="input" formControlName="symptoms" placeholder="e.g. Fever, headache, fatigue…" />
+        </div>
+        <div>
+          <label class="label">Diagnosis</label>
+          <input class="input" formControlName="diagnosis" placeholder="e.g. Viral fever, Hypertension grade II…" />
+        </div>
+        <div>
+          <label class="label">Notes &amp; prescription</label>
+          <textarea class="input min-h-[6rem] resize-none" formControlName="notes"
+                    placeholder="Treatment plan, medications, dosage, lifestyle advice…"></textarea>
+        </div>
+
+        <!-- ── Attachments section ── -->
+        <div>
+          <label class="label flex items-center gap-1.5">
+            <app-icon name="download" [size]="13" class="text-ink-400" />
+            Attachments
+            <span class="text-ink-400 font-normal text-xs">(X-Ray, MRI, CT Scan, reports…)</span>
+          </label>
+
+          <!-- Drop zone -->
+          <div class="relative rounded-xl border-2 border-dashed transition-colors cursor-pointer select-none"
+               [class]="dragOver()
+                 ? 'border-doctor-400 bg-doctor-50'
+                 : 'border-ink-200 bg-ink-50/50 hover:border-doctor-300 hover:bg-doctor-50/30'"
+               (dragover)="onDragOver($event)"
+               (dragleave)="onDragLeave()"
+               (drop)="onDrop($event)"
+               (click)="fileInput.click()">
+            <div class="flex flex-col items-center gap-1.5 py-6 px-4 text-center pointer-events-none">
+              <app-icon name="upload" [size]="26" class="text-ink-400" />
+              <p class="text-sm font-medium text-ink-600">
+                Drag &amp; drop files or <span class="text-doctor-600 underline">click to browse</span>
+              </p>
+              <p class="text-xs text-ink-400">JPEG, PNG images and PDF files accepted (max 10 MB)</p>
+            </div>
+            <!-- Backend allows only image/jpeg, image/png, application/pdf -->
+            <input #fileInput type="file" multiple
+                   accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"
+                   class="hidden"
+                   (change)="onFileSelect($event)" />
+          </div>
+
+          <!-- Queued files list -->
+          @if (pendingFiles().length) {
+            <ul class="mt-3 space-y-2">
+              @for (f of pendingFiles(); track $index; let i = $index) {
+                <li class="flex items-center gap-3 rounded-xl border border-ink-100 bg-white px-3 py-2 shadow-sm">
+
+                  <!-- Thumbnail / file icon -->
+                  @if (f.isImage) {
+                    <img [src]="f.previewUrl" alt="preview"
+                         class="w-11 h-11 rounded-lg object-cover shrink-0 border border-ink-100" />
+                  } @else {
+                    <div class="w-11 h-11 rounded-lg bg-ink-100 grid place-content-center shrink-0">
+                      <app-icon name="notes" [size]="18" class="text-ink-500" />
+                    </div>
+                  }
+
+                  <!-- Name + size -->
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-semibold text-ink-800 truncate">{{ f.file.name }}</div>
+                    <div class="text-xs text-ink-400">{{ fileSize(f.file.size) }}</div>
+                  </div>
+
+                  <!-- Scan type picker -->
+                  <select class="text-xs border border-ink-200 rounded-lg px-2 py-1.5 bg-white
+                                 text-ink-700 focus:outline-none focus:border-doctor-400 shrink-0"
+                          [value]="f.scanType"
+                          (change)="setScanType(i, $any($event.target).value)">
+                    @for (t of SCAN_TYPES; track t) {
+                      <option [value]="t">{{ t }}</option>
+                    }
+                  </select>
+
+                  <!-- Remove -->
+                  <button type="button"
+                          class="shrink-0 w-7 h-7 rounded-full hover:bg-rose-50 grid place-content-center
+                                 text-ink-400 hover:text-rose-500 transition"
+                          (click)="removePending(i)">
+                    <app-icon name="x" [size]="14" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (msg())   {
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm px-4 py-3 flex items-center gap-2">
+            <app-icon name="check" [size]="15" /> {{ msg() }}
+          </div>
+        }
+        @if (error()) {
+          <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3">{{ error() }}</div>
+        }
+
+        <div class="flex items-center justify-between pt-1">
+          @if (pendingFiles().length) {
+            <span class="text-xs text-ink-500">
+              {{ pendingFiles().length }} file(s) will be uploaded with the record
+            </span>
+          } @else {
+            <span></span>
+          }
+          <button class="btn-doctor" [disabled]="form.invalid || saving()">
+            <app-icon name="check" />
+            @if (saving()) { Saving… } @else { Save record }
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── Records list ── -->
+  <div class="xl:col-span-2">
+    <div class="rounded-2xl border border-ink-100 shadow-sm overflow-hidden h-full">
+      <div class="bg-ink-50 border-b border-ink-100 px-5 py-4 space-y-3">
+        <!-- Title row -->
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-ink-800 flex items-center gap-2">
+            <app-icon name="notes" [size]="16" /> Recent Records
+          </h3>
+          @if (!loading()) {
+            <span class="text-xs text-ink-500 bg-white border border-ink-100 px-2 py-0.5 rounded-full">
+              {{ records().length }} total
+            </span>
+          }
+        </div>
+
+        <!-- Show-N pills -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-ink-500 font-medium">Show:</span>
+          <div class="flex items-center gap-1 bg-white border border-ink-200 rounded-full px-1 py-0.5 shadow-sm">
+            @for (opt of limitOptions; track opt.value) {
+              <button
+                class="text-xs px-3 py-1 rounded-full font-semibold transition-all duration-200"
+                [class]="recentLimit() === opt.value
+                  ? 'bg-doctor-600 text-white shadow-sm'
+                  : 'text-ink-500 hover:text-doctor-700 hover:bg-doctor-50'"
+                (click)="recentLimit.set(opt.value)">
+                {{ opt.label }}
+              </button>
+            }
+          </div>
+          @if (recentLimit() !== 0 && records().length > recentLimit()) {
+            <span class="text-xs text-ink-400 italic">
+              showing {{ recentLimit() }} of {{ records().length }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="bg-white p-4">
+        @if (loading()) {
+          <div class="py-8 text-center text-ink-500 text-sm">Loading records…</div>
+        } @else if (!records().length) {
+          <div class="py-10 text-center space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-doctor-50 text-doctor-500 grid place-content-center">
+              <app-icon name="notes" [size]="22" />
+            </div>
+            <p class="text-sm text-ink-500">No records yet. Add the first one.</p>
+          </div>
+        } @else {
+          <ul class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+            @for (h of visibleRecords(); track h.historyId) {
+              <li class="rounded-xl border border-ink-100 p-4 hover:border-doctor-300 hover:bg-doctor-50/20 transition">
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <span class="font-semibold text-sm text-ink-800">{{ h.diagnosis || 'Consultation visit' }}</span>
+                  <span class="text-[11px] bg-ink-100 text-ink-500 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+                    {{ h.dateOfVisit | date:'d MMM y' }}
+                  </span>
+                </div>
+                @if (patientName(h.patientId)) {
+                  <div class="flex items-center gap-1 text-xs text-doctor-600 font-medium mb-1">
+                    <app-icon name="user" [size]="11" /> {{ patientName(h.patientId) }}
+                  </div>
+                }
+                @if (h.symptoms) {
+                  <div class="text-xs text-ink-500 line-clamp-2">{{ h.symptoms }}</div>
+                }
+                @if (h.documents?.length) {
+                  <div class="mt-2 flex items-center gap-1 text-[11px] text-ink-400">
+                    <app-icon name="download" [size]="11" />
+                    {{ h.documents!.length }} attachment(s)
+                  </div>
+                }
+                @if (h.followUpDate) {
+                  <div class="mt-1.5 text-[11px] text-amber-600 flex items-center gap-1">
+                    <app-icon name="clock" [size]="11" /> Follow-up: {{ h.followUpDate | date:'d MMM y' }}
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+
+</section>

@@ -1,0 +1,89 @@
+  <app-topbar portal="admin" title="Notifications" subtitle="All system notifications — view and delete" />
+
+  <section class="px-8 pb-10 space-y-4">
+    <!-- Toolbar -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <select class="input w-auto" [ngModel]="filterType()" (ngModelChange)="filterType.set($event)">
+        <option value="">All types</option>
+        <option value="PATIENT">Patient only</option>
+        <option value="DOCTOR">Doctor only</option>
+        <option value="BOTH">Both</option>
+      </select>
+      <select class="input w-auto" [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
+        <option value="">Any status</option>
+        <option value="UNREAD">Unread</option>
+        <option value="READ">Read</option>
+      </select>
+      <input class="input max-w-xs" placeholder="Search message…" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+      <div class="ml-auto text-sm text-ink-500">{{ filtered().length }} of {{ data().length }}</div>
+    </div>
+
+    @if (loading()) {
+      <div class="card p-8 text-center text-ink-500">Loading…</div>
+    } @else if (!filtered().length) {
+      <div class="card p-12 text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-admin-50 text-admin-600 grid place-content-center">
+          <app-icon name="bell" [size]="26" />
+        </div>
+        <div class="font-semibold">No notifications found</div>
+      </div>
+    } @else {
+      <!-- Unread section -->
+      @if (unread().length) {
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2 px-1">Unread ({{ unread().length }})</div>
+          <div class="space-y-3">
+            @for (n of unread(); track n.notificationId) {
+              <div class="card p-4 flex items-start gap-4 bg-amber-50/30">
+                <div class="w-9 h-9 rounded-lg grid place-content-center shrink-0"
+                     [ngClass]="iconBg(n)"><app-icon [name]="iconName(n)" [size]="16" /></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-semibold text-sm">{{ titleFor(n) }}</span>
+                    <span class="chip-warn text-[10px]">UNREAD</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-600">{{ n.recipientType }}</span>
+                  </div>
+                  <div class="text-sm text-ink-500 mt-0.5">{{ n.message }}</div>
+                  <div class="text-xs text-ink-400 mt-1">
+                    Patient #{{ n.patientId }} · Doctor #{{ n.doctorId }} · {{ n.timestamp | date:'medium' }}
+                  </div>
+                </div>
+                <button class="btn-danger text-xs shrink-0" (click)="delete(n)" title="Delete notification">
+                  <app-icon name="x" [size]="14" /> Delete
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Read section -->
+      @if (read().length) {
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2 px-1">Read ({{ read().length }})</div>
+          <div class="space-y-3">
+            @for (n of read(); track n.notificationId) {
+              <div class="card p-4 flex items-start gap-4">
+                <div class="w-9 h-9 rounded-lg grid place-content-center shrink-0 opacity-60"
+                     [ngClass]="iconBg(n)"><app-icon [name]="iconName(n)" [size]="16" /></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-semibold text-sm text-ink-700">{{ titleFor(n) }}</span>
+                    <span class="chip-neutral text-[10px]">READ</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-600">{{ n.recipientType }}</span>
+                  </div>
+                  <div class="text-sm text-ink-500 mt-0.5">{{ n.message }}</div>
+                  <div class="text-xs text-ink-400 mt-1">
+                    Patient #{{ n.patientId }} · Doctor #{{ n.doctorId }} · {{ n.timestamp | date:'medium' }}
+                  </div>
+                </div>
+                <button class="btn-danger text-xs shrink-0" (click)="delete(n)" title="Delete notification">
+                  <app-icon name="x" [size]="14" /> Delete
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </section>

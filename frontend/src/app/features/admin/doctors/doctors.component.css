@@ -1,0 +1,25 @@
+/* ── Admin doctors ────────────────────────────────────── */
+
+.doctor-row {
+  transition: background-color 0.15s;
+}
+.doctor-row:hover {
+  background-color: rgb(245 243 255);
+}
+
+.row-actions {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.doctor-row:hover .row-actions {
+  opacity: 1;
+}
+
+/* Confirmation card entrance — same as appointment confirmation */
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+.confirm-card {
+  animation: card-rise 0.4s ease-out both;
+}

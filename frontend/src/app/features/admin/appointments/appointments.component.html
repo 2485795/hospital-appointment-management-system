@@ -1,0 +1,73 @@
+  <app-topbar portal="admin" title="All Appointments" subtitle="Hospital-wide booking activity" />
+
+  <section class="px-8 pb-10 space-y-4">
+    <div class="flex items-center gap-3 flex-wrap">
+
+      <!-- Doctor filter -->
+      <select class="input w-auto" [ngModel]="doctorFilter()" (ngModelChange)="onDoctorChange($event)">
+        <option [ngValue]="null">All doctors</option>
+        @for (d of doctors(); track d.doctorId) {
+          <option [ngValue]="d.doctorId">Dr. {{ d.name }}</option>
+        }
+      </select>
+
+      <!-- Status filter -->
+      <select class="input w-auto" [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option value="">Any status</option>
+        <option value="SCHEDULED">Scheduled</option>
+        <option value="COMPLETED">Completed</option>
+        <option value="CANCELLED">Cancelled</option>
+      </select>
+
+      <!-- Search -->
+      <input class="input max-w-xs" placeholder="Search patient or department"
+             [ngModel]="q()" (ngModelChange)="q.set($event)" />
+
+      <!-- Date range -->
+      <div class="flex items-center gap-1.5">
+        <label class="text-xs font-semibold text-ink-400 whitespace-nowrap">From</label>
+        <input type="date" class="input w-auto text-sm"
+               [ngModel]="dateFrom()" (ngModelChange)="dateFrom.set($event)" />
+      </div>
+      <div class="flex items-center gap-1.5">
+        <label class="text-xs font-semibold text-ink-400 whitespace-nowrap">To</label>
+        <input type="date" class="input w-auto text-sm"
+               [ngModel]="dateTo()" (ngModelChange)="dateTo.set($event)" />
+      </div>
+
+      <!-- Clear dates button -->
+      @if (dateFrom() || dateTo()) {
+        <button class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition-colors"
+                (click)="clearDates()">✕ Clear dates</button>
+      }
+
+      <div class="text-sm text-ink-500 ml-auto">{{ filtered().length }} of {{ data().length }}</div>
+    </div>
+
+    <div class="card overflow-hidden">
+      <table class="w-full">
+        <thead class="text-left text-xs uppercase tracking-wider text-ink-500">
+          <tr><th class="py-3 px-6">Date</th><th class="py-3 px-6">Time</th>
+              <th class="py-3 px-6">Patient</th><th class="py-3 px-6">Doctor</th>
+              <th class="py-3 px-6">Department</th><th class="py-3 px-6">Status</th></tr>
+        </thead>
+        <tbody class="divide-y divide-ink-100">
+          @for (a of filtered(); track a.appointmentId) {
+            <tr class="hover:bg-ink-50">
+              <td class="py-3 px-6">{{ a.appointmentDate | date:'d MMM y' }}</td>
+              <td class="py-3 px-6">{{ a.slotTime }}</td>
+              <td class="py-3 px-6">{{ a.patientName }}</td>
+              <td class="py-3 px-6">Dr. {{ a.doctorName }}</td>
+              <td class="py-3 px-6 text-ink-500">{{ a.department }}</td>
+              <td class="py-3 px-6">
+                <span [ngClass]="a.status === 'COMPLETED' ? 'chip-ok' : a.status === 'CANCELLED' ? 'chip-bad' : 'chip-info'">{{ a.status | titlecase }}</span>
+              </td>
+            </tr>
+          }
+          @if (!filtered().length) {
+            <tr><td colspan="6" class="py-10 text-center text-ink-500">No appointments to show.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>

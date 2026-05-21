@@ -1,0 +1,13 @@
+/* ── Register / Create account page ──────────────────── */
+
+/* Step indicator dots */
+.step-dot {
+  transition: background-color 0.25s, transform 0.25s;
+}
+.step-dot.active {
+  transform: scale(1.15);
+}
+
+/* Floating blobs */
+.float-blob   { animation: float 7s ease-in-out infinite; }
+.float-blob-b { animation: float 9s ease-in-out infinite 2s; }

@@ -1,0 +1,63 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Topbar  — shared across all portals
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+
+@keyframes greetIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ── Notification badge ── */
+@keyframes badge-pulse {
+  0%, 100% { opacity: 1;   }
+  50%       { opacity: 0.6; }
+}
+.notif-badge { animation: badge-pulse 2s ease-in-out infinite; }
+
+/* ── Greeting title (solid portal colours — matches sidebar theme) ── */
+.greeting-title {
+  font-family: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  animation: greetIn 0.40s ease both;
+}
+
+.greeting-doctor  { color: #15803d; }
+.greeting-patient { color: #1d4ed8; }
+.greeting-admin   { color: #5b21b6; }
+
+/* ── Subtitle row ── */
+.subtitle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  animation: greetIn 0.40s 0.06s ease both;
+}
+
+.subtitle-date {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+/* ── Specialty chip ── */
+.spec-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1.5px solid;
+}
+
+.spec-chip-doctor  { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.spec-chip-patient { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+.spec-chip-admin   { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }

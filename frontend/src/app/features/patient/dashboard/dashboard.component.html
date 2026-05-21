@@ -1,0 +1,152 @@
+  <app-topbar
+    portal="patient"
+    [title]="'Good ' + greeting() + ', ' + firstName()"
+    [subtitle]="now() + ' · City General Hospital'"
+    [initials]="initials()"
+    [unread]="unread()" />
+
+  <section class="px-8 pb-10 space-y-6">
+
+    @if (profileIncomplete()) {
+      <!-- Profile completion nudge — compact inline card -->
+      <div class="nudge-banner flex items-center gap-4 rounded-2xl border border-amber-200
+                  bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-3.5 shadow-sm">
+        <!-- Icon bubble -->
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 grid place-content-center shrink-0">
+          <app-icon name="alert" [size]="17" />
+        </div>
+        <!-- Text -->
+        <div class="flex-1 min-w-0">
+          <span class="font-semibold text-sm text-amber-900">Complete your profile</span>
+          <span class="hidden sm:inline text-xs text-amber-700 ml-2">
+            — Add your name, date of birth and contact details so doctors can identify you.
+          </span>
+        </div>
+        <!-- CTA -->
+        <a routerLink="/patient/profile"
+           class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl
+                  bg-amber-500 text-white text-xs font-bold hover:bg-amber-600
+                  active:bg-amber-700 transition-colors shadow-sm whitespace-nowrap">
+          <app-icon name="user" [size]="13" /> Complete now
+        </a>
+      </div>
+    }
+
+    <!-- Quick actions -->
+    <div class="qa-section grid grid-cols-2 md:grid-cols-4 gap-3">
+      <a routerLink="/patient/book"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-brand-50 text-brand-600 grid place-content-center">
+          <app-icon name="plus" />
+        </span>
+        <span class="qa-label font-semibold">Book Appointment</span>
+      </a>
+
+      <a routerLink="/patient/appointments"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-violet-50 text-violet-600 grid place-content-center">
+          <app-icon name="calendar" />
+        </span>
+        <span class="qa-label font-semibold">View Appointments</span>
+      </a>
+
+      <a routerLink="/patient/medical-history"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-amber-50 text-amber-600 grid place-content-center">
+          <app-icon name="notes" />
+        </span>
+        <span class="qa-label font-semibold">Medical History</span>
+      </a>
+
+      <a routerLink="/patient/profile"
+         class="qa-card card px-5 py-4 flex items-center gap-3">
+        <span class="qa-icon w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 grid place-content-center">
+          <app-icon name="user" />
+        </span>
+        <span class="qa-label font-semibold">Update Profile</span>
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="stat-wrap">
+        <app-stat-card label="Upcoming appointments" [value]="upcoming().length"
+                       [sub]="upcoming().length ? 'Next: ' + (nextAppt() | date:'d MMM HH:mm') : 'None scheduled'"
+                       icon="calendar" iconBg="#dbeefe" iconFg="#0a4f87" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Medical records" [value]="historyCount()"
+                       [sub]="lastVisit() ? 'Last: ' + (lastVisit() | date:'d MMM y') : 'No records yet'"
+                       icon="notes" iconBg="#dcfce7" iconFg="#15803d" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Completed visits" [value]="completed().length" sub="All time"
+                       icon="check" iconBg="#ede9fe" iconFg="#6d28d9" />
+      </div>
+      <div class="stat-wrap">
+        <app-stat-card label="Notifications" [value]="unread()" sub="unread"
+                       icon="bell" iconBg="#fef3c7" iconFg="#b45309" />
+      </div>
+    </div>
+
+    <!-- Two-column area -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+      <!-- Upcoming appointments list -->
+      <div class="appt-card xl:col-span-2 card p-6">
+        <div class="appt-card-hdr flex items-center justify-between mb-5">
+          <h3 class="text-lg font-bold">Upcoming appointments</h3>
+          <a routerLink="/patient/appointments"
+             class="hover-link text-sm text-brand-600 font-semibold">View all →</a>
+        </div>
+
+        @if (loadingAppts()) {
+          <div class="text-sm text-ink-500">Loading…</div>
+        } @else if (upcoming().length === 0) {
+          <div class="text-sm text-ink-500">
+            No upcoming appointments.
+            <a routerLink="/patient/book" class="text-brand-600 font-semibold">Book one →</a>
+          </div>
+        } @else {
+          <ul class="divide-y divide-ink-100">
+            @for (a of upcoming(); track a.appointmentId) {
+              <li class="appt-row py-4 flex items-center gap-4">
+                <div class="date-badge w-14 text-center rounded-xl bg-brand-50 text-brand-700 px-3 py-2 shrink-0">
+                  <div class="text-2xl font-extrabold leading-none">{{ a.appointmentDate | date:'d' }}</div>
+                  <div class="text-xs uppercase tracking-wider">{{ a.appointmentDate | date:'MMM' }}</div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold">Dr. {{ a.doctorName }}</div>
+                  <div class="text-sm text-ink-500">{{ a.department }} · {{ to12h(a.slotTime) }}</div>
+                </div>
+                <span [ngClass]="a.status === 'SCHEDULED' ? 'chip-info' :
+                                 a.status === 'CANCELLED'  ? 'chip-bad'  : 'chip-ok'">
+                  {{ a.status | titlecase }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Daily inspiration quote card (blue theme) -->
+      <div class="quote-card card p-6 flex flex-col">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="quote-leaf">💙</span>
+          <div>
+            <h3 class="text-base font-bold tracking-tight leading-tight">Daily Inspiration</h3>
+            <p class="text-xs text-ink-400">Refreshes every morning</p>
+          </div>
+        </div>
+        <div class="quote-body flex-1 relative">
+          <div class="quote-open">"</div>
+          <p class="quote-text">{{ todayQuote.text }}</p>
+          <div class="quote-close">"</div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-blue-100">
+          <span class="quote-author text-sm font-semibold">— {{ todayQuote.author }}</span>
+        </div>
+      </div>
+
+    </div>
+  </section>

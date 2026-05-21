@@ -1,0 +1,16 @@
+/* ── Doctor notifications ─────────────────────────────── */
+
+.notif-unread {
+  border-left: 3px solid rgb(14 143 110);
+  transition: background-color 0.15s;
+}
+.notif-unread:hover {
+  background-color: rgb(240 253 244);
+}
+
+.notif-read {
+  transition: background-color 0.15s;
+}
+.notif-read:hover {
+  background-color: rgb(246 248 251);
+}
